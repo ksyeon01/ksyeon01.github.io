@@ -190,9 +190,22 @@ body.show-grid #guides{opacity:1}
 .interlude blockquote{grid-column:9/13;margin:0;font:600 clamp(17px,1.5vw,22px)/1.9 var(--serif)}
 .interlude blockquote small{display:block;font:400 12px/1.6 var(--type);margin-top:12px}
 .essays{grid-column:1/13;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:clamp(50px,6vw,90px);margin-top:clamp(70px,9vw,140px);border-top:1px solid var(--ink);padding-top:clamp(40px,5vw,70px)}
-.essay{grid-column:span 3;font-size:14px;line-height:1.95;text-align:left}
+.essay{grid-column:span 3;order:0;text-align:left}
+.es-h{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:0 0 14px;border-bottom:1px solid var(--hair);transition:border-color .3s}
+.es-h:focus-visible{outline:1px dashed var(--ink);outline-offset:6px}
+.es-h .more{display:block;margin-top:10px;font:400 12px/1 var(--type);color:var(--mid);transition:color .3s}
+.es-h:hover .more,.essay.on .more{color:var(--ink)}
+.essay.on .es-h{border-color:var(--ink)}
+.es-body{grid-column:1/13;order:99;display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.7,0,.2,1);margin-top:calc(-1*clamp(50px,6vw,90px))}
+.es-body.on{grid-template-rows:1fr;margin-top:0}
+.es-body>div{overflow:hidden}
+.es-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding:6px 0 10px;opacity:0;transition:opacity .4s}
+.es-body.on .es-in{opacity:1;transition-delay:.25s}
+.es-in .lbl{grid-column:1/4;font:400 13px/1.6 var(--type)}
+.es-in .txt{grid-column:4/11;font-size:15px;line-height:2.05}
+.es-in .txt p{margin:0 0 1.2em}
 .essay .num{font:400 13px var(--type);display:block}
-.essay h3{margin:2px 0 18px;font:var(--sub);border-bottom:1px solid var(--ink);display:inline-block;padding-bottom:4px}
+.essay h3{margin:2px 0 0;font:var(--sub);border-bottom:1px solid var(--ink);display:inline-block;padding-bottom:4px}
 .essay p{margin:0 0 1em;text-indent:0}
 
 /* ---------- detail ---------- */
@@ -353,7 +366,7 @@ body.show-grid #guides{opacity:1}
 #cur.lab span{opacity:1;transform:none}
 #cur.down i{transform:scale(1.35)}
 @media (pointer:fine){html.has-cur #cur,html.has-cur #ink-trail{display:block}html.has-cur,html.has-cur a,html.has-cur button,html.has-cur .zoom,html.has-cur .bk-flip,html.has-cur .bk-flip *{cursor:none}}
-@media (max-width:1100px){.essay{grid-column:span 6}}
+@media (max-width:1100px){.essay{grid-column:span 6}.es-in .lbl{grid-column:1/13;margin-bottom:12px}.es-in .txt{grid-column:1/13}}
 @media (max-width:860px){
   .head .name{grid-column:1/6}.head .sec{display:none}.head nav{grid-column:6/13}
   .cover h1,.ab h1,.ct h1{grid-column:1/13}
@@ -372,7 +385,7 @@ body.show-grid #guides{opacity:1}
   .ab .por{grid-column:3/11;grid-row:auto;margin-top:32px}.ab .por .mn{left:0}
   .b-profile,.b-edu,.b-act,.b-aw,.b-ex,.b-sc{grid-column:1/13;grid-row:auto}
   .interlude figure,.interlude blockquote{grid-column:1/13}.interlude blockquote{margin-top:30px}.interlude .mn{right:0}
-  .essay{grid-column:1/13}
+  .essay{grid-column:1/13}.essays{row-gap:28px}.es-body{margin-top:-28px}.es-in .lbl{display:none}
   .dt aside{grid-column:1/13;position:static}
   .dt .gal,.notes{grid-column:1/13}
   .notes{grid-template-columns:1fr}.note.wide{grid-column:1/2;columns:1}
@@ -646,7 +659,20 @@ $('#cv').innerHTML=`
  <div class="blk b-edu rv"><span class="lbl">education</span>${dl(CV.edu)}</div>
  <div class="blk b-sc rv"><span class="lbl">scholarships</span>${dl(CV.sc)}</div>
  <div class="blk b-ex rv"><span class="lbl">exhibition</span>${dl(CV.ex)}</div>`;
-$('#essays').innerHTML=ES.map((e,i)=>`<article class="essay rv"><span class="num">${pad(i+1)}</span><h3>${esc(e.h)}</h3>${e.p.map(p=>`<p>${esc(p)}</p>`).join('')}</article>`).join('');
+/* 자기소개서: 소제목만 보이고, 누르면 아래에 본문이 펼쳐짐(한 번에 하나) */
+$('#essays').innerHTML=ES.map((e,i)=>`<article class="essay rv" style="order:${i*2}"><button class="es-h" type="button" aria-expanded="false" aria-controls="es-body" data-i="${i}"><span class="num">${pad(i+1)}</span><h3>${esc(e.h)}</h3><span class="more">read +</span></button></article>`).join('')
+  +`<div class="es-body" id="es-body" role="region" aria-live="polite"><div><div class="es-in"></div></div></div>`;
+{const box=$('#essays'),body=$('#es-body'),inn=$('.es-in',body);let cur=-1;
+  const mob=()=>matchMedia('(max-width:600px)').matches;
+  box.addEventListener('click',ev=>{const b=ev.target.closest('.es-h');if(!b)return;const i=+b.dataset.i;
+    const heads=[...box.querySelectorAll('.essay')];
+    const close=()=>{body.classList.remove('on');heads.forEach(h=>{h.classList.remove('on');$('.es-h',h).setAttribute('aria-expanded','false');$('.more',h).textContent='read +'});cur=-1};
+    if(cur===i){close();return}
+    const show=()=>{const e=ES[i];inn.innerHTML=`<div class="lbl">${pad(i+1)} — ${esc(e.h)}</div><div class="txt">${e.p.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+      body.style.order=mob()?i*2+1:99;heads.forEach((h,k)=>{const on=k===i;h.classList.toggle('on',on);$('.es-h',h).setAttribute('aria-expanded',on);$('.more',h).textContent=on?'close −':'read +'});
+      body.classList.add('on');cur=i;if(mob())setTimeout(()=>b.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),50)};
+    if(cur>=0&&!still){body.classList.remove('on');setTimeout(show,350)}else show();
+    try{tick()}catch(_){}});}
 
 /* ---------------- detail ---------------- */
 function detail(slug){

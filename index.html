@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kim Seyeon — Portfolio</title>
+<meta name="description" content="이해하려는 디자이너 김세연 — 편집·북·그래픽 디자인 포트폴리오">
+<link rel="icon" href="img/sign-logo.png">
+<style>
+/*
+VOICE: 담백하고 차분한, 이력서 한 장처럼 정돈된 지면.
+IDEA: 타자기로 친 원고와 12단 편집 그리드 — 글자는 찍히고, 요소는 단을 따라 움직인다.
+PICTURE: 서명 'yeon.' 위를 걸어가는 사람, 작품은 여백 속에 깨끗하게.
+COLOUR and TYPE: 미색 종이와 먹색. 한글 DX타자B / 라벨·영문 FB Remington.
+LAYOUT: 12단 그리드, 왼쪽 정보 단 · 오른쪽 이미지 단, 바깥 여백엔 방주.
+*/
+@font-face{font-family:"Remington";src:url(fonts/remington.woff) format("woff");font-display:swap}
+@font-face{font-family:"DXType";src:url(fonts/dxtype.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light;
+  --paper:#f6f4ef;--ink:#161616;--mid:#6b6a66;--hair:#d9d6ce;--fig:#e8e5de;--red:#b3261e;
+  --type:"Remington","DXType","Courier New",monospace;
+  --serif:"DXType","Courier New",monospace;
+  --m:clamp(16px,2.4vw,40px);--g:clamp(12px,1.4vw,24px);
+  --col:calc((100vw - 2*var(--m) - 11*var(--g)) / 12);
+  /* 한글은 DX타자B 한 굵기. 600으로 지정해도 가짜 굵게는 생기지 않음 */
+  --display:600 clamp(30px,4.2vw,68px)/1.45 var(--serif);
+  --title:600 clamp(24px,2.5vw,42px)/1.35 var(--serif);
+  --sub:600 16px/1.5 var(--serif);
+  --body:400 15px/2 var(--serif);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--body);word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--ink);color:var(--paper)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px dashed var(--ink);outline-offset:4px}
+[hidden]{display:none!important}
+.t{font-family:var(--type);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding-inline:var(--m)}
+.view{display:none;min-height:100vh}.view.on{display:block}
+.lbl{font:400 14px/1.4 var(--type);display:inline-block;border-bottom:1px solid var(--ink);padding-bottom:3px;min-width:min(100%,180px)}
+.muted{color:var(--mid)}
+.mn{font:400 11.5px/1.3 var(--type);display:inline-block;transform:rotate(-4deg);white-space:nowrap}
+h1,h2,h3{font-weight:600}
+
+/* running head */
+.head{position:fixed;inset:0 0 auto;z-index:40;padding-block:18px 14px;background:linear-gradient(var(--paper) 70%,rgba(246,244,239,0));align-items:baseline;font:400 14px/1.3 var(--type)}
+.head .name{grid-column:1/4;display:flex;gap:12px;align-items:center}
+.head .name img{width:26px;height:26px;transition:transform .6s}
+.head .name:hover img{transform:rotate(-14deg)}
+.head .sec{grid-column:5/9;white-space:nowrap}
+.head nav{grid-column:9/13;display:flex;justify-content:flex-end;gap:clamp(14px,2.4vw,40px)}
+.head nav a{position:relative;padding-bottom:2px;display:inline-block;text-align:left}
+.head nav a::after{content:"";position:absolute;left:0;bottom:-2px;width:0;border-bottom:1px solid var(--ink);transition:width .35s steps(6)}
+.head nav a:hover::after,.head nav a[aria-current]::after{width:100%}
+.folio{position:fixed;right:var(--m);bottom:16px;z-index:40;font:400 13px/1 var(--type);display:flex;gap:18px;align-items:center;background:var(--paper);padding:4px 0 4px 10px}
+.folio button{border-bottom:1px solid transparent}
+.folio button:hover,.folio button[aria-pressed=true]{border-color:var(--ink)}
+
+/* typewriter */
+.ch{display:inline-block;opacity:0;white-space:pre}
+.ch.on{opacity:var(--o,1);transform:translateY(var(--dy,0)) rotate(var(--rot,0))}
+.caret{display:inline-block;width:2px;height:.95em;background:var(--ink);vertical-align:-.1em;margin-left:.04em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+[data-type]:not(.typed){visibility:hidden}
+
+/* grid guides */
+#guides{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0;transition:opacity .35s}
+body.show-grid #guides{opacity:1}
+#guides .grid{height:100%}
+#guides .grid div{background:rgba(214,60,40,.06);border-inline:1px solid rgba(214,60,40,.28)}
+#guides::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 29px,rgba(40,90,214,.14) 29px 30px)}
+
+/* preloader */
+#pre{position:fixed;inset:0;z-index:80;background:var(--paper);display:grid;place-items:center;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#pre.go{transform:translateY(-100%)}
+#pre p{margin:0;font:400 clamp(26px,3.6vw,56px)/1 var(--type)}
+#pre .pc{position:absolute;right:var(--m);bottom:var(--m);font:400 clamp(40px,6vw,96px)/1 var(--type)}
+#pre .pl{position:absolute;left:var(--m);bottom:var(--m);font:400 12px/1.6 var(--type)}
+
+/* binder holes */
+.holes{position:fixed;left:calc(var(--m)/2 - 7px);top:0;bottom:0;z-index:30;display:flex;flex-direction:column;justify-content:space-around;padding:12vh 0;pointer-events:none}
+.holes i{width:14px;height:14px;border-radius:50%;background:#e4e1d9;box-shadow:inset 0 1.5px 2px rgba(0,0,0,.18)}
+@media (max-width:1250px){.holes{display:none}}
+
+/* ---------- cover ---------- */
+.cover{padding-top:clamp(110px,15vh,170px);position:relative}
+.cover h1,.ab h1,.ct h1{grid-column:1/9;margin:0;font:var(--display);letter-spacing:-.01em;position:relative;z-index:3}
+.cover h1>span,.ab h1>span,.ct h1>span{display:block;border-bottom:1px solid var(--ink);width:fit-content;padding-right:.3em}
+.side{grid-column:11/13;text-align:right;font-size:13px;line-height:1.95;align-self:start;margin-top:.6em;position:relative;z-index:3}
+.side .no{font:400 13px var(--type);display:block;margin-bottom:6px}
+.cover .meta{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:clamp(36px,6vw,90px);font:400 13px/1.6 var(--type);position:relative;z-index:3}
+.cover .meta>div{grid-column:span 3}
+.sig{grid-column:1/13;margin:clamp(30px,5vw,80px) 0 0;position:relative}
+.sig .sy{width:100%;display:block}
+/* 점선으로 남은 서명 — 커서가 지나간 자리만 잉크로 채워짐 */
+.sig .ghost{opacity:.32;-webkit-mask:radial-gradient(circle,#000 1.1px,transparent 1.7px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.1px,transparent 1.7px) 0 0/5px 5px;transition:opacity .8s}
+.sig.signed .ghost{opacity:0}
+#sigc{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;touch-action:pan-y;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l3-8L20 3l5 5-14 14z' fill='%23f6f4ef' stroke='%23161616' stroke-width='1.4'/%3E%3Cpath d='M3 25l3-8 5 5z' fill='%23161616'/%3E%3C/svg%3E") 2 26,crosshair}
+.sig .mn{position:absolute;left:3%;bottom:-26px;transform:rotate(3deg)}
+.sigbar{position:absolute;right:0;bottom:-28px;display:flex;gap:16px;font:400 12px var(--type);z-index:3}
+.sigbar button{border-bottom:1px solid var(--ink)}
+.sig.signed .sigbar #sigp{animation:stampin .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampin{from{transform:scale(1.8) rotate(-6deg);opacity:0}}
+.walk{position:absolute;z-index:2;right:calc(var(--m) + 2.2*(var(--col) + var(--g)));bottom:6%;width:calc(2.1*var(--col) + 2*var(--g));pointer-events:none;will-change:transform}
+.sig .walk-note{position:absolute;z-index:3;left:auto;right:calc(.2*(var(--col) + var(--g)));bottom:58%;transform:rotate(-5deg)}
+
+/* ---------- index list ---------- */
+.sec-h{grid-column:1/13;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:clamp(70px,10vw,150px) 0 18px}
+.sec-h h2{margin:0;font:400 clamp(22px,2vw,30px)/1.3 var(--type)}
+.tools{display:flex;gap:18px;flex-wrap:wrap;font:400 13px/1.6 var(--type)}
+.tools button{border-bottom:1px solid transparent;padding:2px 0}
+.tools button[aria-pressed=true]{border-color:var(--ink)}
+.tools .sep{color:var(--hair)}
+.toc{grid-column:1/13;position:relative;list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:baseline;padding:15px 0 13px;border-bottom:1px solid var(--hair);position:relative;transition:color .2s}
+.row .n{grid-column:1/2;font:400 13px var(--type)}
+.row .ti{grid-column:2/6;font:600 clamp(16px,1.3vw,21px)/1.45 var(--serif)}
+.row .ti em{font:normal 400 12.5px/1.6 var(--type);color:var(--mid);display:block}
+.row .ca{grid-column:7/10;font:400 13px/1.5 var(--type)}
+.row .aw{grid-column:10/12;font-size:12.5px;line-height:1.55;color:var(--mid)}
+.row .yr{grid-column:12/13;text-align:right;font:400 13px var(--type)}
+.row::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--ink);transition:width .5s cubic-bezier(.6,.05,.3,1)}
+.row:hover::after,.row:focus-visible::after{width:100%}
+.toc.hovering .row:not(:hover){color:#b3b0a8}
+.peek{position:absolute;z-index:5;pointer-events:none;width:calc(var(--col)*3 + var(--g)*2);aspect-ratio:3/2;opacity:0;transition:left .22s cubic-bezier(.6,.05,.3,1),top .22s cubic-bezier(.6,.05,.3,1),opacity .2s}
+.peek .fr{height:100%}
+.toc.hovering .peek{opacity:1}
+.sheet{grid-column:1/13;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);border-top:1px solid var(--ink);padding-top:var(--g)}
+.card .fr{aspect-ratio:3/2}
+.card p{margin:8px 0 0;display:flex;justify-content:space-between;gap:10px;font:400 13px/1.4 var(--type)}
+.card p span:last-child{font:600 14px/1.4 var(--serif)}
+
+/* figure / placeholder */
+.fr{position:relative;background:var(--fig);overflow:hidden}
+.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.fr .ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:400 12px/1.6 var(--type);color:var(--mid);padding:10px}
+.fr .ph b{display:block;font:400 clamp(26px,3vw,54px)/1 var(--type);color:#cbc7bd;margin-bottom:6px}
+
+/* ---------- reel ---------- */
+.reel{position:relative}
+.rstage{--rh:min(56vh,calc((8*var(--col) + 7*var(--g))*2/3));position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden;background:var(--paper);isolation:isolate}
+.rcards{position:absolute;top:15vh;height:var(--rh);left:var(--rx);width:calc(var(--rh)*3/2);z-index:1}
+.rcards a{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
+.rcards a.up{clip-path:inset(0 0 0 0)}
+.rcards .fr{height:100%}
+.rcards .fr img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
+.rcards a.up .fr img{transform:none}
+.rnum{position:absolute;left:var(--m);top:calc(15vh + var(--rh)/2);display:flex;align-items:center;gap:14px;font:400 14px/1 var(--type);z-index:4;white-space:nowrap}
+.rnum::after{content:"";width:max(40px,calc(50vw - 8px - var(--rh)*3/4 - var(--m) - 4.6em));border-top:1px solid var(--ink)}
+.dig{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.dig span{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+.dig b{font-weight:400;height:1em;line-height:1}
+/* 제목은 이미지 위로: 흰 글자 + difference로 종이·이미지 어디서나 읽힘 */
+.rstage{--rt:clamp(24px,2.4vw,40px);--rx:calc(50% - var(--rh)*3/4)}
+.rtitle{position:absolute;z-index:10;left:var(--rx);top:calc(15vh + var(--rh) + 20px);height:1.3em;overflow:hidden;font:600 var(--rt)/1.3 var(--serif);letter-spacing:-.01em;color:var(--ink);pointer-events:none}
+.rtitle .roll{transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.rtitle .roll div{height:1.3em;white-space:nowrap}
+.rmeta{position:absolute;z-index:4;left:var(--rx);top:calc(15vh + var(--rh) + 20px + var(--rt)*1.3 + 12px);width:calc(var(--rh)*3/2);display:grid;grid-template-columns:1fr 1fr;gap:var(--g);font:400 13px/1.55 var(--type)}
+.ticks{position:absolute;right:var(--m);top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:grid;gap:7px;justify-items:end;z-index:4}
+.ticks li{width:12px;border-top:1px solid #b3b0a8;transition:width .4s,border-color .4s;cursor:pointer;padding-block:3px;background-clip:content-box}
+.ticks li.on{width:28px;border-color:var(--ink)}
+.rhint{position:absolute;left:var(--m);bottom:24px;z-index:4}
+
+/* ---------- about ---------- */
+.ab{padding-top:clamp(110px,15vh,170px)}
+.ab h1{grid-column:1/8}
+.ab .por{grid-column:9/13;grid-row:1/3;margin:0;position:relative}
+.ab .por img{width:100%}
+.ab .por .mn{position:absolute;left:-8%;bottom:16%}
+.cv{grid-column:1/13;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:clamp(40px,5vw,70px);margin-top:clamp(50px,7vw,110px)}
+.blk{font-size:14px;line-height:1.95}
+.blk .lbl{margin-bottom:14px}
+.blk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 22px;margin:0}
+.blk dt{white-space:nowrap;font:400 13.5px/1.95 var(--serif)}
+.blk dd{margin:0}
+.aw-item{margin:0 0 16px}
+.aw-item b{font-weight:600}
+.aw-item small{display:block;color:var(--mid);font-size:12.5px}
+.b-profile{grid-column:1/5;grid-row:1}.b-edu{grid-column:1/5;grid-row:2}.b-ex{grid-column:1/5;grid-row:3}.b-act{grid-column:5/9;grid-row:1/3}.b-sc{grid-column:5/9;grid-row:3}.b-aw{grid-column:9/13;grid-row:1/4}
+.profile-sig{width:96px;margin:6px 0 12px}
+.interlude{grid-column:1/13;display:grid;grid-template-columns:subgrid;align-items:end;margin-top:clamp(80px,10vw,150px)}
+.interlude figure{grid-column:4/9;margin:0;position:relative}
+.interlude .mn{position:absolute;right:-6%;top:14%;transform:rotate(5deg)}
+.interlude blockquote{grid-column:9/13;margin:0;font:600 clamp(17px,1.5vw,22px)/1.9 var(--serif)}
+.interlude blockquote small{display:block;font:400 12px/1.6 var(--type);margin-top:12px}
+.essays{grid-column:1/13;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);row-gap:clamp(50px,6vw,90px);margin-top:clamp(70px,9vw,140px);border-top:1px solid var(--ink);padding-top:clamp(40px,5vw,70px)}
+.essay{grid-column:span 3;font-size:14px;line-height:1.95;text-align:left}
+.essay .num{font:400 13px var(--type);display:block}
+.essay h3{margin:2px 0 18px;font:var(--sub);border-bottom:1px solid var(--ink);display:inline-block;padding-bottom:4px}
+.essay p{margin:0 0 1em;text-indent:0}
+
+/* ---------- detail ---------- */
+.dt{padding-top:clamp(100px,13vh,150px);align-items:start}
+.dt aside{grid-column:1/5;position:sticky;top:90px;padding-bottom:40px}.dt aside.free{position:static}
+.dt .crumb{font:400 13px var(--type);display:flex;gap:10px}
+.dt h1{margin:22px 0 4px;font:var(--title)}
+.dt .en{font:400 14px/1.5 var(--type);margin:0 0 26px}
+.facts{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 14px;font-size:13.5px;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);padding:12px 0;margin:0 0 24px}
+.facts dt{font:400 13px/1.95 var(--type)}
+.facts dd{margin:0;line-height:1.95}
+.dt .intro{margin:0;font-size:15px;line-height:2.05}
+.dt .intro-en{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--hair);font:400 12.5px/1.85 var(--type);color:var(--mid);hyphens:auto}
+.dt .soon{margin:16px 0 0;font:400 12.5px var(--type)}
+.dt .gal{grid-column:6/13;display:grid;gap:var(--g)}
+.live{display:block;border:1px solid var(--ink);background:#fff;text-decoration:none;color:var(--ink)}
+.live .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--ink);font:400 12px/1 var(--type)}
+.live .bar i{width:9px;height:9px;border:1px solid var(--ink);border-radius:50%}
+.live .bar b{font-weight:400;margin-left:10px;flex:1}
+.live .bar em{font-style:normal;border-bottom:1px solid transparent}.live:hover .bar em{border-color:var(--ink)}
+.live img{display:block;width:100%;height:auto}
+.emb .bar a{color:inherit;text-decoration:none;font-style:normal;border-bottom:1px solid transparent}.emb .bar a:hover{border-color:var(--ink)}
+.emb .bar .rl{background:none;border:0;padding:0 0 0 2px;font:inherit;color:inherit;cursor:pointer}
+.emb .vp{position:relative;overflow:hidden;aspect-ratio:16/10;background:#fff}
+.emb iframe{position:absolute;left:0;top:0;width:1200px;height:750px;border:0;transform-origin:0 0;background:#fff}
+.gal figure{margin:0}.gal figure.solo-tall{width:62%;justify-self:center}
+.gal figcaption{font:400 12px/1.5 var(--type);margin-top:8px;display:flex;gap:14px}
+.gal .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}
+.zoom{cursor:zoom-in}.zoom .fr{aspect-ratio:3/2;width:100%}
+.fr.nat .ph{display:none}.gal .fr.nat{aspect-ratio:auto!important;height:auto!important;background:none}.gal .fr.nat img{position:static;height:auto}.zoom:has(.nat){aspect-ratio:auto!important}
+.notes{grid-column:6/13;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px) var(--g);margin:clamp(50px,6vw,100px) 0 0;border-top:1px solid var(--ink);padding-top:22px}
+.note{font-size:14.5px;line-height:2.05}
+.note b{font:var(--sub);display:block;margin-bottom:6px}
+.note sup{font:400 11px var(--type);margin-right:6px}
+.note.wide{grid-column:1/3;columns:2;column-gap:var(--g)}
+.note.wide p{margin:0 0 1em;break-inside:avoid-column}
+.next{grid-column:1/13;border-top:1px solid var(--ink);margin-top:clamp(50px,6vw,100px);padding-top:18px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:400 14px/1.5 var(--type)}
+.next .big{font:var(--title);display:block;margin-top:6px}
+.next a:hover .big{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+
+/* ---------- book viewer ---------- */
+.book{margin:0 0 calc(var(--g)*2);position:relative}
+.book:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#efece5;padding:4vh 4vw}
+.bk-head,.bk-ctrl{display:flex;justify-content:space-between;align-items:center;gap:12px;font:400 12.5px/1.5 var(--type);flex-wrap:wrap}
+.bk-ctrl{margin-top:16px}
+.bk-ctrl .btns{display:flex;gap:14px}
+.bk-ctrl button{border-bottom:1px solid transparent}.bk-ctrl button:hover{border-color:var(--ink)}
+.bk-stage{position:relative;margin-top:16px;display:grid;place-items:center;min-height:240px}
+.bk-book{position:relative;display:grid;grid-template-columns:1fr 1fr;perspective:2600px;transition:transform .9s cubic-bezier(.6,.05,.3,1);filter:drop-shadow(0 22px 22px rgba(0,0,0,.16)) drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.bk-book.cover{transform:translateX(-25%)}.bk-book.back{transform:translateX(25%)}
+.bk-pg{position:relative;width:var(--pw);height:var(--ph);background:#fff;overflow:hidden}
+.bk-pg.empty{background:none}
+.bk-p{overflow:hidden}.bk-p img.spr{position:absolute;left:0;width:100%;object-fit:fill}
+.bk-pg img,.leaf img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.bk-pg.l::after,.leaf .back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 78%,rgba(0,0,0,.07) 93%,rgba(0,0,0,.18));pointer-events:none}
+.bk-pg.r::after,.leaf .front::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,transparent 78%,rgba(0,0,0,.07) 93%,rgba(0,0,0,.18));pointer-events:none}
+.bk-pg.empty::after{display:none}
+.bk-pg.r:not(.empty)::before{content:"";position:absolute;right:0;bottom:0;width:0;height:0;z-index:2;background:linear-gradient(135deg,transparent 50%,#e9e6df 50%,#fff 75%);box-shadow:-2px -2px 6px rgba(0,0,0,.12);transition:width .25s,height .25s}
+.bk-pg.l:not(.empty)::before{content:"";position:absolute;left:0;bottom:0;width:0;height:0;z-index:2;background:linear-gradient(225deg,transparent 50%,#e9e6df 50%,#fff 75%);box-shadow:2px -2px 6px rgba(0,0,0,.12);transition:width .25s,height .25s}
+.bk-book:not(.busy) .bk-pg.r:hover::before,.bk-book:not(.busy) .bk-pg.l:hover::before{width:34px;height:34px}
+.bk-pg.r{cursor:e-resize}.bk-pg.l{cursor:w-resize}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;z-index:5;transition:transform .9s cubic-bezier(.55,.05,.3,1)}
+.leaf.fwd{left:50%;transform-origin:0 50%}.leaf.bwd{left:0;transform-origin:100% 50%}
+.leaf .face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;overflow:hidden}
+.leaf .back{transform:rotateY(180deg)}
+.leaf .face i{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 60%)}
+.leaf.mid .face i{opacity:1}
+.bk-wrap{position:relative;transition:transform .7s cubic-bezier(.6,.05,.3,1);filter:drop-shadow(0 22px 22px rgba(0,0,0,.16)) drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.bk-wrap.at-front{transform:translateX(-25%)}.bk-wrap.at-back{transform:translateX(25%)}
+.bk-flip{width:100%;height:100%}
+.bk-p{background:#fff;overflow:hidden}
+.bk-p img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.bk-p::after{content:"";position:absolute;inset:0;pointer-events:none}
+.bk-p.l::after{background:linear-gradient(90deg,transparent 80%,rgba(0,0,0,.05) 92%,rgba(0,0,0,.16))}
+.bk-p.r::after{background:linear-gradient(270deg,transparent 80%,rgba(0,0,0,.05) 92%,rgba(0,0,0,.16))}
+@media(max-width:600px){.bk-p::after{display:none}}
+.bk-msg{font:400 12.5px/1.9 var(--type);text-align:center;color:var(--mid);padding:30px 10px}
+.bk-msg b{display:block;font:400 22px var(--type);color:var(--ink);margin-bottom:6px}
+.bk-drop{border:1px dashed #b3b0a8;padding:28px 16px;width:100%;transition:background .2s}
+.bk-drop.over{background:#e6e2d9}
+.bk-try{margin-top:14px;font:400 12px/1.8 var(--type)}
+.bk-try summary{cursor:pointer;width:max-content}
+.bk-try .f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.bk-try input[type=number]{width:70px;border:0;border-bottom:1px solid var(--ink);background:none;font:400 13px var(--type);padding:2px 0}
+.bk-try label.file{border:1px solid var(--ink);padding:4px 12px;cursor:pointer}
+.bk-try input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+
+/* ---------- contact ---------- */
+.ct{padding-top:clamp(110px,15vh,170px)}
+.ct h1{grid-column:1/9}
+.ways{grid-column:1/5;margin-top:clamp(50px,7vw,110px);font-size:14px;align-self:start}
+.ways dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px 14px;margin:14px 0 0}
+.ways dt{font:400 13px/1.9 var(--type)}.ways dd{margin:0;font:400 14.5px/1.9 var(--type);word-break:break-all}
+.ways a{border-bottom:1px solid var(--hair)}.ways a:hover{border-color:var(--ink)}
+.ways .tiny{font:400 12px var(--type);border-bottom:1px solid var(--ink);margin-left:8px}
+.ways .hint{margin-top:34px;font:400 12.5px/1.9 var(--type);color:var(--mid)}
+.ways .hint kbd{font:inherit;border:1px solid var(--hair);padding:0 5px;color:var(--ink)}
+.desk{grid-column:6/13;margin-top:clamp(50px,7vw,110px);position:relative}
+.letter{position:relative;background:#fbfaf6;border:1px solid var(--hair);box-shadow:0 18px 40px -28px rgba(0,0,0,.35);padding:clamp(22px,3vw,48px);transform-origin:50% 0;transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s}
+.letter.sent{transform:translateY(40px) rotate(-1.5deg) scale(.96)}
+.lines{background-image:repeating-linear-gradient(transparent 0 33px,#ece9e1 33px 34px)}
+.lhead{display:flex;justify-content:space-between;font:400 13px/34px var(--type);padding-right:120px}
+.letter label{display:flex;gap:12px;font:400 14px/34px var(--type)}
+.letter input{flex:1;border:0;background:none;font:400 16px/34px var(--type);padding:0;outline:0;min-width:0}
+.paper{position:relative;margin-top:0}
+.paper textarea,.paper .ink{width:100%;min-height:calc(34px*8);font:400 16px/34px var(--type);padding:0;margin:0;letter-spacing:.02em;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+.paper textarea{position:relative;z-index:2;border:0;background:none;resize:none;outline:0;color:transparent;caret-color:var(--ink);overflow:hidden;display:block}
+.paper textarea::placeholder{color:#b3b0a8}
+.paper .ink{position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--ink)}
+.paper .ink span{position:relative;top:var(--dy);opacity:var(--o)}
+.paper .ink.red{color:var(--red)}
+.stamp{position:absolute;top:-26px;right:clamp(14px,2vw,30px);width:98px;padding:7px 7px 5px;background:#fff;border:5px dotted #fbfaf6;outline:1px solid #ece9e1;outline-offset:-5px;transform:rotate(4deg);box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .3s;z-index:3}
+.stamp:hover{transform:rotate(-3deg) scale(1.06)}
+.stamp img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.stamp span{display:block;font:400 9px/1.2 var(--type);text-align:center;margin-top:4px}
+.postmark{position:absolute;top:-6px;right:110px;width:110px;height:110px;border:2px solid var(--ink);border-radius:50%;display:grid;place-content:center;text-align:center;font:400 10px/1.5 var(--type);transform:rotate(-14deg) scale(1.6);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s;z-index:4;pointer-events:none;mix-blend-mode:multiply}
+.postmark::before{content:"";position:absolute;inset:8px;border:1px solid var(--ink);border-radius:50%}
+.postmark b{font-weight:400;font-size:13px}
+.letter.sent .postmark,.letter.stamped .postmark{opacity:.85;transform:rotate(-14deg) scale(1)}
+.act{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:10px;font:400 13px var(--type)}
+.act .btns{display:flex;gap:10px;flex-wrap:wrap}
+.act button{border:1px solid var(--ink);padding:8px 16px;transition:.2s}
+.act button:hover{background:var(--ink);color:var(--paper)}
+.act .rib{border-color:var(--hair)}
+.act .rib[aria-pressed=true]{color:var(--red);border-color:var(--red)}
+.pos{color:var(--mid)}
+.ding{position:absolute;right:-6px;top:50%;font:400 12px var(--type);opacity:0;transform:translateX(0) rotate(-6deg);pointer-events:none}
+.ding.on{animation:ding 1s ease-out}
+@keyframes ding{0%{opacity:0;transform:translateX(0) rotate(-6deg)}15%{opacity:1}100%{opacity:0;transform:translateX(24px) rotate(-6deg)}}
+.out{font:400 13px/1.6 var(--type);margin-top:14px;min-height:1.6em}
+
+/* footer */
+.foot{margin-top:clamp(80px,10vw,160px);padding-block:22px 60px;border-top:1px solid var(--ink);font:400 13px/1.7 var(--type);row-gap:16px}
+.foot .c1{grid-column:1/4}.foot .c2{grid-column:4/7}.foot .c3{grid-column:7/10}.foot .c4{grid-column:10/13;text-align:right}
+.foot a{border-bottom:1px solid transparent}.foot a:hover{border-color:var(--ink)}
+.foot img{width:56px;margin-left:auto;margin-top:6px;transition:transform .4s}
+.foot img:hover{transform:rotate(-8deg)}
+
+.rv{opacity:0;transform:translateX(calc(var(--col) * -.35));transition:opacity .7s ease,transform .7s cubic-bezier(.6,.05,.3,1)}
+.rv.in{opacity:1;transform:none}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(246,244,239,.97);display:none;place-items:center;padding:60px 4vw;cursor:zoom-out}
+#lb.on{display:grid}
+#lb img{max-height:86vh;width:auto;max-width:100%}
+#lb p{font:400 12px var(--type);margin:10px 0 0;text-align:center}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+
+
+/* 제목: 활자 한 자씩 먹색 조각 위에 찍힌 상태가 기본 */
+.cover h1 .ch,.ab h1 .ch,.ct h1 .ch{background:var(--ink);color:var(--paper);padding:0 .02em}
+.cover h1 .ch::selection,.ab h1 .ch::selection,.ct h1 .ch::selection{background:var(--paper);color:var(--ink)}
+/* 커서: 잉크 점 — 지나간 자리에 잉크 자국이 잠깐 남았다가 마름 */
+#cur{position:fixed;left:0;top:0;z-index:100;pointer-events:none;display:none;will-change:transform}
+#cur i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--ink);border-radius:52% 48% 55% 45%/48% 55% 45% 52%;box-shadow:0 0 0 1px rgba(246,244,239,.55);transition:all .22s cubic-bezier(.3,.7,.3,1)}
+#ink-trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:99;pointer-events:none;display:none}
+#cur span{position:absolute;left:14px;top:12px;font:400 11px/1 var(--type);white-space:nowrap;background:var(--ink);color:var(--paper);padding:4px 7px 3px;opacity:0;transform:translateY(-3px);transition:opacity .18s,transform .18s}
+#cur.hov i{left:-9px;top:-9px;width:18px;height:18px}
+#cur.lab span{opacity:1;transform:none}
+#cur.down i{transform:scale(1.35)}
+@media (pointer:fine){html.has-cur #cur,html.has-cur #ink-trail{display:block}html.has-cur,html.has-cur a,html.has-cur button,html.has-cur .zoom,html.has-cur .bk-flip,html.has-cur .bk-flip *{cursor:none}}
+@media (max-width:1100px){.essay{grid-column:span 6}}
+@media (max-width:860px){
+  .head .name{grid-column:1/6}.head .sec{display:none}.head nav{grid-column:6/13}
+  .cover h1,.ab h1,.ct h1{grid-column:1/13}
+  .side{grid-column:1/13;text-align:left;margin-top:28px;columns:2}
+  .cover .meta>div{grid-column:span 6;margin-bottom:12px}
+  .walk{width:26vw;right:6vw;bottom:2%}.sig .walk-note{display:none}
+  .cover h1,.ab h1,.ct h1{font-size:clamp(24px,7.4vw,34px)}
+  .row .n{grid-column:1/3}.row .ti{grid-column:3/13}.row .ca{grid-column:3/10;margin-top:4px}.row .aw{display:none}.row .yr{grid-column:10/13}
+  .peek{display:none}
+  .sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rstage{--rh:calc((100vw - 2*var(--m))*2/3)}.rcards{left:var(--m);width:calc(100% - 2*var(--m));top:18vh;height:var(--rh)}
+  .rnum{top:12vh}.rnum::after{width:40px}
+  .rstage{--rt:clamp(22px,6vw,30px)}.rtitle{left:var(--m);top:calc(18vh + var(--rh) + 16px)}
+  .rmeta{left:var(--m);width:calc(100% - 2*var(--m));top:calc(18vh + var(--rh) + 16px + var(--rt)*1.3 + 10px)}
+  .ticks{display:none}
+  .ab .por{grid-column:3/11;grid-row:auto;margin-top:32px}.ab .por .mn{left:0}
+  .b-profile,.b-edu,.b-act,.b-aw,.b-ex,.b-sc{grid-column:1/13;grid-row:auto}
+  .interlude figure,.interlude blockquote{grid-column:1/13}.interlude blockquote{margin-top:30px}.interlude .mn{right:0}
+  .essay{grid-column:1/13}
+  .dt aside{grid-column:1/13;position:static}
+  .dt .gal,.notes{grid-column:1/13}
+  .notes{grid-template-columns:1fr}.note.wide{grid-column:1/2;columns:1}
+  .ways,.desk{grid-column:1/13}
+  .lhead{padding-right:100px;flex-direction:column;line-height:1.6;padding-bottom:10px}
+  .postmark{right:60px;width:90px;height:90px}
+  .foot .c1,.foot .c2,.foot .c3{grid-column:span 6}.foot .c4{grid-column:1/13;text-align:left}.foot img{margin-left:0}
+  .folio .gridbtn{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="pre" aria-hidden="true"><p data-type>Kim Seyeon.</p><span class="pl">portfolio<br>editorial · book · graphic</span><span class="pc" id="pc">000%</span></div>
+<div class="holes" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="guides" aria-hidden="true"><div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+<header class="head grid">
+  <a class="name" href="#index" aria-label="처음으로"><img src="img/sign-logo.png" alt="" width="110" height="110"><span>Kim Seyeon</span></a>
+  <span class="sec" id="sec"></span>
+  <nav aria-label="주요 메뉴"><a href="#about" data-v="about">about</a><a href="#work" data-v="work">work</a><a href="#contact" data-v="contact">contact</a></nav>
+</header>
+
+<!-- ============ COVER ============ -->
+<main class="view" id="v-index">
+  <section class="grid cover">
+    <h1 data-type><span>안녕하세요.</span><span>이해하려는 디자이너</span><span>김세연입니다.</span></h1>
+    <p class="side"><span class="no">— 1</span>알아가는 일과<br>만들어내는 일을<br>좋아합니다.<br>제가 속한 세계의<br>바깥에 있는<br>이야기들에 관심을<br>기울이며,<br>그 이야기들을<br>이해하고 전하는<br>방법으로서<br>디자인을<br>고민합니다.</p>
+    <div class="meta">
+      <div>Portfolio<br>2024 — 2026</div>
+      <div>Editorial Design<br>Book Design<br>Graphic Design</div>
+      <div>Seowon Univ.<br>Dept. of Design</div>
+      <div style="text-align:right">Cheonan,<br>Korea</div>
+    </div>
+    <figure class="sig" id="sig"><img class="sy ghost" id="sigimg" src="img/sign-yeon.png" alt="yeon. 서명" width="1944" height="811"><canvas id="sigc" aria-label="서명 위로 커서를 움직여 따라 써보세요"></canvas><span class="mn" id="signote">↖ trace my signature with your cursor!</span><span class="sigbar"><span id="sigp">traced 00%</span><button type="button" id="sigr">↺ again</button></span>
+      <img class="walk" id="walk" src="img/me-walk.webp" alt="걸어가는 김세연" width="611" height="1500"><span class="mn walk-note">← that's me, walking in.</span></figure>
+  </section>
+  <section class="grid">
+    <div class="sec-h"><h2 data-type>Selected works</h2><span class="mn">hover me! ↓</span><a class="t" href="#work" style="border-bottom:1px solid var(--ink);font-size:13px">all works →</a></div>
+    <ol class="toc" id="toc-home"></ol>
+  </section>
+</main>
+
+<!-- ============ ABOUT ============ -->
+<main class="view" id="v-about">
+  <section class="grid ab">
+    <h1 data-type><span>배우는 일에 즐거움을 느끼고,</span><span>오래도록 호기심을 잃지 않는</span><span>디자이너이고 싶습니다.</span></h1>
+    <figure class="por rv"><img src="img/me-collage.webp" alt="김세연과 고양이, 친구들 콜라주" width="1100" height="1279"><span class="mn">hi, it's seyeon →</span></figure>
+    <div class="cv" id="cv"></div>
+    <div class="essays" id="essays"></div>
+  </section>
+</main>
+
+<!-- ============ WORK ============ -->
+<main class="view" id="v-work">
+  <section class="reel" id="reel" aria-label="작품 한 장씩 보기"><div class="rstage">
+    <div class="rnum"><span>00.<span class="dig" id="d1"></span><span class="dig" id="d2"></span></span></div>
+    <div class="rcards" id="rcards"></div>
+    <div class="rtitle"><div class="roll" id="roll"></div></div>
+    <div class="rmeta" id="rmeta"></div>
+    <ol class="ticks" id="ticks" aria-label="작품으로 이동"></ol>
+    <span class="rhint mn">scroll ↓ to turn the page</span>
+  </div></section>
+  <section class="grid">
+    <div class="sec-h">
+      <h2 data-type>Index of works</h2>
+      <div class="tools" role="toolbar" aria-label="보기와 분류">
+        <button data-view="list" aria-pressed="true">list</button><button data-view="sheet" aria-pressed="false">contact sheet</button>
+        <span class="sep">/</span><span id="filters"></span>
+      </div>
+    </div>
+    <ol class="toc" id="toc"></ol>
+    <div class="sheet" id="sheet" hidden></div>
+  </section>
+</main>
+
+<main class="view" id="v-detail"></main>
+
+<!-- ============ CONTACT ============ -->
+<main class="view" id="v-contact">
+  <section class="grid ct">
+    <h1 data-type><span>편지를 보내주세요.</span><span>천천히, 꼭 답장하겠습니다.</span></h1>
+    <p class="side"><span class="no">— 4</span>궁금한 것들이<br>여전히 많습니다.<br>함께 이야기를<br>나누고 싶습니다.</p>
+    <div class="ways rv">
+      <span class="lbl">contact</span>
+      <dl>
+        <dt>e-mail</dt><dd><a href="mailto:kimseyeon00000@gmail.com">kimseyeon00000@gmail.com</a><button class="tiny" id="cp" type="button">copy</button></dd>
+        <dt>instagram</dt><dd><a href="https://www.instagram.com/noe__yes/" target="_blank" rel="noopener">@noe__yes</a></dd>
+        <dt>youtube</dt><dd><a href="https://www.youtube.com/@chagseog" target="_blank" rel="noopener">@chagseog</a></dd>
+        <dt>based in</dt><dd>Cheonan, Korea</dd>
+      </dl>
+      <p class="hint">— 타자기처럼 써보세요.<br>줄 끝에 가까워지면 <kbd>ding!</kbd><br>리본을 바꾸면 빨간 잉크로 찍혀요.<br>sound를 누르면 소리가 꺼져요.</p>
+    </div>
+    <div class="desk">
+      <form class="letter" id="letter" autocomplete="off">
+        <div class="stamp" title="우표"><img src="img/me-stamp.jpg" alt="김세연 얼굴 우표" width="418" height="420"><span>KOREA · 연</span></div>
+        <div class="postmark" aria-hidden="true"><span>CHEONAN</span><b id="pmdate"></b><span>KIM SEYEON</span></div>
+        <div class="lines">
+          <div class="lhead"><span>to. Kim Seyeon</span><span id="today"></span></div>
+          <label>from. <input id="from" maxlength="60" aria-label="보내는 사람" placeholder="your name"></label>
+          <div class="paper"><textarea id="msg" maxlength="1200" aria-label="편지 내용" placeholder="전하고 싶은 말을 남겨 주세요." rows="8"></textarea><div class="ink" id="ink" aria-hidden="true"></div><span class="ding" id="ding">ding!</span></div>
+        </div>
+        <div class="act"><span class="pos" id="pos">line 01 · col 00</span><span class="btns"><button type="button" class="rib" id="rib" aria-pressed="false">ribbon: black</button><button type="button" id="copyl">copy</button><button type="submit">send →</button></span></div>
+      </form>
+      <p class="out" id="out" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="grid foot">
+  <div class="c1">Kim Seyeon<br>김세연 · Designer</div>
+  <div class="c2"><a href="mailto:kimseyeon00000@gmail.com">kimseyeon00000@gmail.com</a><br><a href="https://www.instagram.com/noe__yes/" target="_blank" rel="noopener">instagram</a> · <a href="https://www.youtube.com/@chagseog" target="_blank" rel="noopener">youtube</a></div>
+  <div class="c3">Cheonan, Korea</div>
+  <div class="c4">© 2026<img src="img/sign-yeon-ko.png" alt="연." width="161" height="120"></div>
+</footer>
+
+<div class="folio"><button class="gridbtn" id="gridbtn" aria-pressed="false" title="단축키 G">grid</button><button id="snd" aria-pressed="true" title="타자 소리 끄기/켜기">sound</button><span id="pg">p. 01</span></div>
+<canvas id="ink-trail" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"><i></i><span></span></div>
+<div id="lb" role="dialog" aria-label="이미지 크게 보기"><div><img alt=""><p></p></div></div>
+
+<script>
+{
+/* =====================================================================
+   작품 목록 — 이 배열만 고치면 사이트 전체(표지·work·상세)가 바뀝니다.
+   · 추가: { } 하나를 복사해 붙이고 slug(영문 폴더명)를 새로 정하세요.
+   · 삭제: 해당 { } 를 지우면 됩니다. 순서 = 번호 순서.
+   · intro_en: 영문 소개(한글 소개 아래 작게 표시)
+   · t: 영문 작품 제목(사이트 전체에 쓰임) · ko: 한글 원제목(부제로 표시)
+   · 썸네일: cover.webp = 1800×1200px (3:2), work 슬라이드·목록·컨택트시트 공통
+   · 이미지: img/works/<slug>/cover.webp (대표) · 01.webp, 02.webp … images=[[가로,세로],…] 순서대로 이어서 보임
+   · draft:true 는 "설명 준비 중" 표시.
+   · book: 책 작품이면 {pdf:'book.pdf', w:가로mm, h:세로mm} — img/works/<slug>/book.pdf 를 넣으면
+     상세 페이지에서 펼침면으로 넘겨볼 수 있어요. (펼침면으로 저장된 PDF도 자동으로 반씩 나눔)
+     pages:N 이 있으면 PDF 대신 img/works/<slug>/book/s01.jpg … (6쪽씩 세로로 이은 시트) 이미지를 바로 씁니다(빠름).
+   ===================================================================== */
+const PROJECTS=[
+{"slug": "vincent-river-archive", "t": "SAI: Vincent River Archive Book", "book": {"pages": 142, "w": 195, "h": 280}, "ko": "빈센트 리버 아카이브북", "en": "Vincent River — Archive & Record Book", "cat": ["editorial", "book", "branding"], "y": "2026", "aw": "", "intro": "SAI는 연극 용어 ‘사이’에서 착안한 것으로, 대사와 대사 사이에 잠시 멈추는 여백, 공연예술의 찰나와 무대 위 이야기를 기록해 한 권의 책으로 남기는 독립출판 브랜드다. 공연이 끝난 뒤에도 오래 간직할 수 있도록 장면과 대사, 기록을 새로운 형태로 엮어낸다. SAI 아카이브 시리즈의 첫 번째 작업은 연극 〈빈센트 리버〉를 다룬 아카이브북이다. 작품의 정보와 서사, 무대가 지닌 분위기를 시각적으로 재구성해 한 권의 책에 담았으며, 공연을 관람한 개인들의 후기를 수집한 리뷰북을 함께 구성했다. 하나의 공연을 작품 자체의 기록과 관객의 기억이라는 두 가지 시선으로 남기고자 했다.", "points": [], "notes": ["좋아하는 것들을 꽉 눌러 고봉밥처럼 만든 프로젝트. 졸업전시에서 이 책을 본 친구들이 공통적으로 해준 말은 ‘너답다’는 것이었다."], "images": [[2000, 1500], [2000, 1500], [2000, 1500], [2000, 1434], [2000, 1434], [2000, 1434], [2000, 1334], [2000, 1667], [2000, 1333]], "draft": false, "intro_en": "SAI is an independent publishing brand that captures the fleeting moments of performing arts and preserves the stories of the stage in book form. It reinterprets scenes, dialogue, and records so that the experience of a performance can be remembered long after it ends. The first title in the SAI Archive Series is an archive book on the play Vincent River. The book visually reconstructs the play’s narrative, information, and atmosphere, and is accompanied by a review book collecting personal responses from audience members. Through these two perspectives—the work itself and the memories of its audience—SAI seeks to preserve a performance beyond the moment of its ending."},
+{"slug": "isang-gwangye", "t": "Abnormal Relations", "book": {"pages": 89, "w": 150, "h": 265}, "ko": "이상관계", "en": "Isang-gwangye — Conversations on Relationships", "cat": ["editorial", "book"], "y": "2026", "aw": "", "intro": "이상관계는 친구, 연인, 가족처럼 익숙하게 구분해온 관계의 이름과 경계에 대해 질문하는 대담집이다. 서로 다른 관계를 경험해온 다섯 명의 이야기를 수집하고, 각자가 관계를 정의하는 방식과 그 안에서 느끼는 거리감, 친밀감, 모호함을 글과 이미지로 재구성했다. 하나의 관계를 정해진 이름이나 기준만으로 설명하기보다, 사람마다 서로 다른 형태와 규칙의 관계가 존재할 수 있음을 보여주고자 했다. 이를 통해 우리가 당연하게 받아들여온 관계의 범주를 되묻고, 쉽게 이름 붙일 수 없는 관계까지도 하나의 관계로 바라볼 수 있는 가능성을 탐구했다.", "points": [], "notes": [], "images": [[1331, 884], [1331, 726], [1331, 726], [1331, 726], [1331, 726], [1331, 1034], [1331, 884], [1331, 884], [1331, 884], [2000, 1333], [1867, 2800], [2000, 1333], [2000, 1333], [1331, 985]], "draft": false, "intro_en": "Abnormal Relations is a collection of conversations that questions the names and boundaries we commonly use to define relationships such as friendship, romance, and family. Rather than describing a relationship solely through fixed labels or standards, the project seeks to show that different forms and rules of relationships can exist for each person. In doing so, it reexamines the categories of relationships we often take for granted and explores the possibility of recognizing even those that are difficult to name as valid relationships in their own right."},
+{"slug": "urim", "site": "http://swu.design/ulim/", "embed": "sites/ulim/index.html", "site_img": "11.webp", "t": "Ulim", "ko": "우림", "en": "Ulim — Tea Lifestyle App", "cat": ["ux/ui", "app", "web"], "y": "2026", "aw": "제32회 커뮤니케이션디자인국제공모전 특별상", "intro": "차를 통해 일상 속에 잠시 멈추어 쉬어가는 시간을 제안하는 티 라이프스타일 앱이다. 사용자의 기분과 상황, 원하는 효능에 따라 어울리는 차를 추천하고, 차를 우리는 과정을 타이머와 인터랙션으로 안내해 차를 마시는 시간을 하나의 휴식 경험으로 확장한다. 또한 마신 차의 정보와 감상을 기록하고 즐겨찾을 수 있도록 구성해 자신만의 차 취향과 휴식 루틴을 쌓아갈 수 있게 했다. 바쁜 일상 속에서 천천히 차를 고르고 우리는 과정을 통해 스스로의 상태를 돌아보는 시간을 만들고자 했다.", "points": [], "notes": [], "images": [[2000, 1333], [2000, 1333], [2000, 1333], [2000, 1333], [2000, 1123], [2000, 1486], [2000, 1334], [2000, 1500], [2000, 1333], [2000, 1333], [2000, 1333]], "draft": false, "intro_en": "Ulim is a tea lifestyle app that encourages users to pause and take a moment of rest in their everyday lives through tea. It recommends teas based on the user’s mood, situation, and desired benefits, while guiding the brewing process through timers and interactive features to turn tea drinking into a more mindful experience. Users can also record information and impressions about the teas they have tried, save their favorites, and gradually build their own tea preferences and personal relaxation routines. Through the slow process of choosing and brewing tea, Ulim aims to create a moment for users to reflect on their own state amid the pace of daily life."},
+{"slug": "digging-into", "site": "http://swu.design/", "site_img": "05.webp", "t": "Digging into", "ko": "서원대학교 디자인학과 서른여섯번째 졸업전시", "en": "Digging into — SWU 36th Graduation Exhibition", "cat": ["exhibition", "poster", "web"], "y": "2026", "aw": "", "intro": "〈Digging into〉는 각자가 좋아하는 대상을 끝까지 파고들며 자신만의 결과물을 만들어온 졸업생들의 과정을 담은 졸업전시다. 파고든다는 개념을 시각적으로 표현하기 위해 24인의 디자이너가 몰두하는 대상과 태도를 수집하고, 이를 인물과 오브젝트, 깊이감과 움직임을 활용한 그래픽 시스템으로 재구성했다. 구축한 시각 언어는 전시 포스터와 웹사이트로 확장했으며, 웹사이트에서는 작품, 전시, 작가, 아카이브의 정보를 유기적으로 탐색할 수 있도록 정보 구조와 인터랙션을 설계했다. 포스터에서 형성한 시각적 정체성이 디지털 환경에서도 자연스럽게 이어지도록 구성했다.", "role": "서원대학교 디자인학과(SWU) 제36회 졸업전시 디자인 전체", "points": [], "notes": [], "images": [[2000, 1814], [1978, 2800], [1978, 2800], [2000, 1500], [2000, 1333], [2000, 1500], [2000, 1236], [1331, 1452], [2000, 2043], [1872, 2800], [2000, 1873], [1793, 1269]], "draft": false, "intro_en": "Digging into is a graduation exhibition about 24 designers deeply exploring the subjects they are passionate about. Their interests and attitudes were translated into a graphic system using figures, objects, depth, and movement, then extended across the exhibition poster and website. The website carries this visual identity into a digital experience through intuitive structure and interaction."},
+{"slug": "subway-protest-infographic", "t": "Why Protest for Mobility Rights?", "ko": "장애인 지하철 시위에 대한 인포그래픽", "en": "Disability Rights — Infographic Poster", "cat": ["infographic", "poster"], "y": "2025", "aw": "제22회 현대산업디자인대상전 특선", "intro": "장애인 지하철 시위를 중심으로 한국의 이동권 현실을 시각화한 인포그래픽이다. “누구나 장애인이 될 수 있다”는 단순한 깨달음에서 출발한 기록이며, 모두에게 평등한 시민사회를 향한 계몽을 목적으로 한다.", "points": [["시민의 시점", "시민의 일상에서 이동권이 어떤 의미를 갖는지에 질문을 던진다. 장애인의 이동권이 곧 모두의 권리임을 알리기 위해, ‘지하철’이라는 공간을 메인 무대로 삼았다."], ["시위의 언어", "격렬한 시위 현장을 표현하면서도 공공성과 이해를 유도할 수 있는 시각 언어를 채택했다. 주황과 검은색의 대비, 지하철 요소를 형상화한 그래프, 리프트 사고를 칸만화로 재현하는 방식 등을 통해 감정과 사실의 균형을 잡았다."], ["편집형 도구", "이 콘텐츠는 캠페인, 시민교육, 정책 발표 자료로도 활용 가능하도록 구성되었다. 각 꼭지는 독립된 메시지를 담으면서도, 전반적으로 통합된 서사를 유지한다."], ["형상화 차트", "시위의 상징성을 시각 자료에 녹여 정보성과 상징성을 동시에 잡았다."], ["스토리텔링", "오이도역 휠체어 리프트 추락 사고를 스토리텔링하여 만화로 재현, 운동의 기원을 감정적으로 설득했다."], ["모두의 이동권", "다양한 시민이 함께 오르는 길 형태의 일러스트로, 이동권의 보편성과 미래 지향적 메시지를 함축했다."]], "notes": ["이 인포그래픽은 2025년 현재까지 이어지는 장애인 지하철 시위의 배경과 의미를 시민의 언어로 시각화한 작업이다. 단순히 ‘불편함’으로 축소되어 온 이동권 문제가 사실은 삶의 권리이자 존엄의 문제임을 드러내는 데 목적이 있다. 국내외 법·시설·인식 비교표를 통해 한국의 현주소를 국제 맥락에서 조명하고, 지하철 구조의 한계·예산 삭감·리프트 사고 등 구체적 사례로 공감을 촉발한다. 마지막에는 “누구나 언젠가는 이동권이 필요한 사람이 될 수 있다”는 메시지를 일러스트로 시각화하여, 문제 제기에서 연대의 호소로 이어지는 완결성 있는 흐름을 구성했다.", "이 작업의 출발점은 2023년 혜화역에서 우연히 마주한 전장연 시위 현장이었다. 휠체어 이용자들이 지하철 탑승을 시도하는 순간, 경찰과 공무원들이 이를 제지하며 많은 사람들이 충돌 속에 쓰러지고 다치는 장면을 목격했다. 그 경험 이후, “무엇을 위해 이토록 치열하게 싸울 수밖에 없는가”라는 질문이 생겼고, 그들의 서사를 직접 이해하고자 귀 기울이기 시작했다. 이러한 문제의식이 작업의 방향을 결정지었고, 시민의 시선에서 이동권의 본질을 다시 말하고자 하는 인포그래픽으로 이어졌다."], "images": [[1980, 2800], [1944, 2712], [1944, 630], [2000, 1041]]},
+{"slug": "object-book-medicine", "t": "Object Book: Medicine", "book": {"pages": 24, "w": 200, "h": 265}, "ko": "오브젝트북: 약", "en": "Object Book — about Medicine", "cat": ["editorial", "book"], "y": "2025", "aw": "", "intro": "약(medicine·drug·pills)이라는 오브젝트를 중심으로, 그 개념과 역사, 문화적 맥락을 시각적으로 탐구하여 페이지 구성한 에디토리얼 디자인 프로젝트이다. 하나의 사물을 다층적으로 해석하는 수업의 일환으로 진행되었으며, 약이라는 물건이 지닌 이중성—치유와 위험, 과학과 믿음—을 주제로 삼았다.", "points": [["디자인 접근", "전체적인 디자인은 바이올렛 컬러를 중심으로 한 차갑고 클린한 톤으로 구성되었다.  약의 질서정연한 구조와 화학적 특성을 반영하기 위해 그리드 중심의 레이아웃을 사용하고, 여백과 정밀한 타이포그래피로 의학적 객관성을 강조했다."], ["시각 언어", "이미지와 인포그래픽은 약의 제형과 제조과정을 단순화해 ‘과학적 미니멀리즘’의 미감을 구현했다."]], "notes": ["약은 인간의 생명을 구하는 동시에 오남용의 위험을 내포한 양면적 존재이다. 이 프로젝트는 그 모순된 성격을 차갑고 정제된 시각 언어로 표현하는 데 중점을 두었다. 페이지는 약의 정의에서 출발해 기원, 전통과 현대의 변천사, 사회적 의미에 이르기까지 약을 둘러싼 다양한 층위를 탐구한 물질에 대한 시각적 탐사 기록으로서의 편집 실험이다.", "완성된 오브젝트북은 전통의 신비성과 현대 디자인의 구조적 실험이 공존하는 결과물이다. 독자는 책장을 넘기며 시각적 치유 경험을 체험하게 되며, 이는 단순한 독서가 아닌 의례적 행위로서의 책 읽기로 확장된다. 이 프로젝트는 시각디자인이 어떻게 비물질적 경험을 물질적 오브젝트로 변환할 수 있는지를 탐구한 시도이다.", "약은 인간의 생명과 가장 밀접하게 연결된 물질이지만, 동시에 두려움·의존·오남용이라는 사회적 그림자를 가진다. 이 프로젝트는 그런 이중적 성격의 사물을 시각적으로 분석하고, 그 안에 내재된 과학적 질서와 심리적 불안정성의 균형을 디자인적으로 탐구하는 데서 출발했다.", "각 챕터는 ‘약의 정의’에서 시작해 ‘기원’, ‘세계의 전통 약’, ‘형태 변천사’, ‘현대 약의 제조’, ‘디자인’, ‘사회적 문제’로 이어지며 하나의 사물을 중심으로 인류의 문화적 진화와 윤리적 딜레마를 드러낸다."], "images": [[2000, 1375], [1278, 847], [1278, 847], [1278, 847], [1278, 846], [1278, 847], [1278, 847], [1278, 847], [1278, 847], [1278, 847], [1278, 847], [1278, 847]]},
+{"slug": "childhood-friends", "t": "Childhood Friends", "book": {"pages": 40, "w": 168, "h": 168}, "ko": "소꿉친구", "en": "Parents’ Love Story — Childhood", "cat": ["book", "editorial", "illustration"], "y": "2025", "aw": "", "intro": "‘가족에게 선물하는 책’을 주제로 진행된 에디토리얼 디자인 프로젝트로, 오랜 시간 함께해 온 두 인물의 이야기를 중심으로 서사를 구성한 동화책 형식의 작업이다. 소꿉친구였던 두 사람이 부부가 되기까지의 과정을 따뜻한 시선으로 재구성하며, 사랑의 시간과 관계의 흐름을 시각 언어로 기록한 개인적 헌정 프로젝트이다. 이 작업은 디자이너 김세연의 부모님께 헌정되었다.", "points": [["감정의 기록", "완성된 결과물은 한 가족의 기억을 시각적으로 기록한 감정의 오브젝트북으로, 사랑의 이야기를 디자인 언어로 번역한 실험적 북디자인 프로젝트이다. 차분한 색감, 정제된 구조, 수공예적 디테일이 어우러져 ‘디자인이 감정을 매개하고 기억을 지속시키는 수단이 될 수 있음’을 보여준다."], ["노출 사철 제본", "제본은 세네카 노출 사철 제본 방식으로 제작되어 분홍색 실이 드러나는 수공예적 질감을 더했으며, 표지는 하드커버로 마감하여 동화책의 완성도와 안정감을 유지했다."], ["수채화 그래픽", "그래픽은 수채화 기반의 캐릭터 일러스트와 부드러운 파스텔 컬러를 중심으로 전개되었다. 바이올렛과 핑크 계열의 색감을 사용하여 따뜻하고 사랑스러운 인상을 형성하고, 텍스트보다는 이미지의 감정이 중심이 되는 비주얼 중심의 편집 구조를 적용했다."]], "notes": ["독자는 페이지를 넘기며 서사의 흐름보다 색감, 여백, 이미지의 변화를 통해 감정을 읽어 나가게 된다. 텍스트의 최소화와 시각적 서사 중심의 구성은 사랑의 감정이 조용히 스며드는 독서 경험을 제공한다. 수작업 제본과 수채화 그래픽의 조합은 ‘가족에게 전하는 선물’이라는 프로젝트의 본질을 강화하며, 디자인을 통해 감정이 물질화되는 순간을 체험하게 한다.", "프로젝트의 핵심은 ‘시간이 쌓인 관계의 아름다움’을 시각적으로 표현하는 데 있다. 현실의 이야기를 동화적 서사로 전환하여, 친근하면서도 상징적인 감정 구조를 구축하였다. 가족의 서사를 통해 사랑, 기억, 시간이라는 보편적 감정을 전달하며, 디자인을 감정의 언어이자 기억의 매개체로 제시한다."], "images": [[2000, 1258], [1280, 639], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640], [1280, 640]]},
+{"slug": "how-to-make-servant", "t": "How to Make Servant", "ko": "How to make servant", "en": "How to Make Servant — Textless Infographic", "cat": ["infographic", "illustration"], "y": "2024", "aw": "제22회 현대산업디자인대상전 특선", "intro": "무언가를 만드는 방법을 오직 이미지와 일러스트로만 표현하는 과제를 기반으로 진행된 텍스트리스 인포그래픽 디자인 프로젝트이다. 총 24단계의 일러스트레이션을 통해 길고양이가 인간과 관계를 형성하고 가족이 되어가는 과정을 시각적으로 구성했다. 프로젝트의 마지막에서는 시점을 전환하여, 결국 고양이의 입장에서 ‘집사를 만드는 방법’으로 이야기가 마무리된다. 시각적 스토리텔링을 통해 관계의 주체가 뒤바뀌는 유머와 따뜻한 아이러니를 표현했다.", "points": [["관계의 진화", "프로젝트의 핵심은 관계의 진화와 주체의 역전이다. 길고양이와 인간의 만남을 단순한 동물-인간 관계로 보지 않고, 서로가 서로를 길들이는 상호작용으로 해석했다. 이를 통해 관계란 일방적인 소유가 아니라 감정의 교환 과정임을 시각적으로 제시했다."], ["텍스트 리스", "텍스트 없이 이미지만으로 감정과 내러티브를 전달하는 실험을 통해, 디자인이 언어의 역할을 대체할 수 있음을 탐구했다."], ["그래픽", "그래픽의 중심 주체는 ‘고양이’이다. 고양이는 선명한 블루 컬러의 몸통과 옐로우 눈동자로 표현되어, 서사의 중심성을 강조했다. 반면 인간은 그레이 톤의 단색으로 묘사하여, 시각적 집중이 고양이에게 자연스럽게 향하도록 대비를 설정했다. 마지막 장면에서는 인간 캐릭터의 파자마에 하늘색 스트라이프 패턴을 더해, 고양이의 색이 인간에게 스며든 듯한 시각적 상징을 부여했다. 이는 두 존재가 가족이 되었음을 보여주는 동시에, 길들임의 완성, 즉 집사의 탄생을 은유적으로 표현한 장치이다."]], "notes": ["관람자는 24단계를 순차적으로 따라가며 관계가 형성되는 시각적 시간을 경험하게 된다. 텍스트가 없는 구조 속에서, 표정의 미묘한 변화와 거리감의 차이만으로 감정을 읽어내는 과정은 일종의 시각적 독해 행위로 작동한다. 마지막 장면에서 시점이 고양이로 전환되는 순간, 관객은 미소와 함께 의미의 반전을 체험한다. 이 장치는 시각적 유머와 정서적 여운을 동시에 전달하도록 설계되었다.", "‘HOW TO MAKE SERVANT’는 텍스트 없는 시각언어로 관계의 서사를 구축한 실험적 인포그래픽 프로젝트이다. ‘과정의 설명서’를 넘어, 인간과 동물, 주체와 객체, 관찰자와 피관찰자 사이의 경계를 허무는 이야기 구조를 통해 시각디자인이 서사를 만들어내는 또 다른 방식임을 보여준다. 결국 이 프로젝트는 ‘시각으로 말하는 방법’을 탐구한 결과물이자, 감정이 언어를 대체할 수 있음을 증명한 시각적 서사이다."], "images": [[2000, 1500], [1280, 1810], [1347, 958]]},
+{"slug": "daejeon-board-game", "t": "Waek! Settle in Daejeon", "ko": "왹! 대전 정착 대작전", "en": "Mission: Settle in Daejeon — Board Game", "cat": ["package", "game"], "y": "2024", "aw": "제33회 대전디자인어워드 입선", "intro": "‘과학도시 대전’을 알리기 위한 지역 기반 보드게임이다. 대전에 반한 외계인의 정착기라는 설정 아래, #우주 #외계인 #귀여움 을 디자인 키워드로 삼았다. 대전의 다양한 명소를 카드로 제작하고, 가장 많은 명소 카드를 모은 플레이어가 승리한다. 게임을 통해 자연스럽게 대전에 대한 관심과 애정을 높이고자 하였다.", "points": [["Logo design", "외계인이 대전에 정착하러 내려오는 장면을 모티브로 로고 디자인하였다. 대전의 화려하고 아름다운 과학도시 이미지를 우주의 영롱한 색감으로 표현하였으며, 귀여운 외계인과 도시 요소를 통해 친근한 분위기를 더하였다. 지역성과 상상력을 결합한 일러스트 스타일의 로고이다."]], "notes": ["왹! 대전 정착 대작전은 과학 미래 도시 대전을 알리기 위해 제작한 지역 기반 보드게임이다. 대전에 매료된 외계인의 시점을 중심 서사로 삼고, 우주·외계인·귀여움을 핵심 디자인 키워드로 설정하였다. 대전의 다양한 명소를 카드로 구성해 플레이 과정에서 자연스럽게 도시의 매력을 발견하도록 하였으며, 영롱한 우주 색감을 적용하여 지역성과 상상력을 동시에 담아내고자 하였다.", "또한 대전의 실제 지도를 기반으로 한 보드 레이아웃과 외계인의 정착 서사가 결합되면서, 게임 플레이 자체가 대전 탐방 경험처럼 느껴지도록 디자인하였다. 명소 수집이라는 명확한 목표와 가벼운 경쟁 요소를 더해 누구나 쉽게 즐길 수 있는 지역 홍보형 보드게임을 완성하였다."], "images": [[2000, 1500], [1877, 1869], [1951, 1221], [1175, 1080], [2000, 1111], [2000, 1111], [842, 718], [1977, 2800]]}
+];
+const ES=[{"h": "이해에 대하여", "p": ["저는 통찰력 있는 사람을 동경합니다. 타고난 성향이 현실적이고 근시안적인 사람에 가깝기 때문입니다. 어릴 적부터 호기심은 많았으나 제 주변에서 일어나는 일에 그다지 관심이 많지는 않았습니다.", "성인이 되어 연극 관람을 취미로 즐기게 되고, 그에 따른 이야기를 사랑하게 되면서 많은 것이 달라졌습니다. 작품 자체의 영향도 있었지만, 그 시기에 만난 사람들과 나누었던 이야기들이 제게 깊은 영향을 주었습니다. 같은 작품을 보고도 전혀 다른 생각을 하는 사람들과 이야기하는 것이 즐거웠고, 제가 미처 생각하지 못했던 것들을 발견하는 일에 재미를 느꼈습니다.", "돌이켜보면 제가 그토록 이야기에 몰두했던 이유는 저에게 부족한 통찰력을 기르고 싶었기 때문인지도 모르겠습니다. 현실에 빠르게 적응하는 사람일수록 오히려 자신이 처한 상황과 환경을 벗어나 다른 시각에서 문제를 바라보는 일이 중요하다고 생각합니다. 먹고사는 일도 중요하지만, 저는 그러한 능력에서 삶의 풍요로움이 온다고 믿습니다."]}, {"h": "의미와 형태", "p": ["보편적이라고 여겨지는 이야기보다 그 바깥에 있는 이야기에 조금 더 흥미를 느낍니다. 저 역시 보편적이라 일컬어지는 삶과 제 삶 사이에 간극을 느끼는 사람이기에 자연스럽게 생긴 관심인 것 같습니다. 대학 과제로 진행한 <장애인 지하철 시위에 대한 인포그래픽>, 관계에 관한 대담집 <이상관계>나, <빈센트 리버 아카이브북> 역시 이러한 개인적인 관심에서 출발한 작업들입니다. 특히 졸업전시에서 <빈센트 리버 아카이브북>을 본 친구들이 공통적으로 해준 말은 ‘너답다’는 것이었습니다. 좋아하는 것들을 꽉 눌러 고봉밥처럼 만든 프로젝트라 꽤 기분 좋은 말이었습니다.", "조형적으로는 콘셉트가 명확한 디자인을 좋아합니다. 아날로그적인 질감이나 종이의 물성에도 관심이 많습니다. 같은 그래픽이라도 어떤 종이에 인쇄하느냐에 따라 전혀 다른 인상을 준다는 점이 재미있고, 행간과 자간이 빈틈없이 맞아떨어진 지면을 보면 기분이 좋습니다.", "별생각 없이 지나쳤던 디자인도 그 의미를 알고 나면 다시 돌아보게 됩니다. 의미 있는 작업이면서도 시각적으로도 아름다울 수 있는 디자인을 만들고 싶습니다."]}, {"h": "일하는 방식", "p": ["궁금한 것이 생기면 찾아보고, 해결해야 할 일이 있으면 어떻게 해결할 수 있을지부터 생각하는 편입니다. 복잡하게 얽힌 일을 정리하고 그에 적합한 절차를 구상하는 것도 좋아합니다. 3학년 학술제와 4학년 졸업전시를 기획하고 운영하며 디자인 외적으로도 많은 일을 경험했습니다. 웹사이트를 구축하고, 여러 업체와 연락하고, 예산과 일정을 조율하는 등 하나의 전시가 만들어지는 전반의 과정에 관여했습니다.", "그 과정에서 제 성향의 장점만큼이나 단점도 뚜렷하게 발견할 수 있었습니다. 누군가의 업무가 지연되면 기다리기보다 제가 직접 해결하는 편이 빠르다고 생각했습니다. 그렇게 하나둘 일을 떠안다 보니 정작 제 컨디션을 돌보지 못했고, 결과적으로 전체에 좋지 않은 영향을 주기도 했습니다. 혼자 일을 잘하는 것과 함께 일을 잘하는 것은 다른 문제였습니다.", "대학에서의 마지막 두 해를 보내며 디자인이라는 일이 생각보다 훨씬 많은 소통을 필요로 하는 일이라는 것을 느꼈습니다. 전시가 끝난 지금은 그동안의 경험을 후배들이 참고할 수 있도록 정리하고 있습니다. 제가 여러 번 헤매며 알아낸 것들을 누군가는 조금 더 쉽게 알아갈 수 있으면 좋겠습니다."]}, {"h": "앞으로의 디자인", "p": ["좋아하는 디자인을 찾아보다 보면 유독 자주 마주치는 이름들이 있습니다. 일상의 실천도 그중 하나였습니다. 평소 좋아하던 전기가오리의 웹사이트나 미술관에서 한참을 들여다보았던 도록들을 좋아하고 보니 같은 스튜디오의 작업이었다는 것이 재미있었습니다. 자연스럽게 읽게 된 <디자이너의 일상과 실천>에서는 결과물보다 그것을 만들어가는 과정에 관한 이야기가 오래 기억에 남았습니다. 졸업 전시 전반을 운영하며 소통에 대해 한창 고민하고 있던 시기여서 더욱 그랬던 것 같습니다.", "졸업작품을 준비하면서 글을 쓸 일이 많았습니다. 이쯤 되면 디자이너보다 작가가 더 적합한 사람이 아닐까 하는 생각도 했을 정도로, 디자인과 글쓰기의 관계에 대한 생각을 많이 했습니다. 그럼에도 제가 작가가 아닌 디자이너를 지향하는 이유는 언제나 저로부터 출발하는 이야기보다는 특정한 대상과 사람, 사회로부터 출발하는 이야기에 관심이 많기 때문입니다.", "직업으로서의 디자인과 별개로 저는 앞으로도 무언가를 만드는 생활을 할 것 같습니다. 좋아하는 연극의 이야기를 책으로 만들거나, 저와 주변 사람들의 이야기를 기록하는 일은 아마 계속할 것입니다. 제가 알지 못하는 것들은 여전히 많고, 궁금한 것들도 많습니다. 앞으로의 작업 역시 그러한 궁금증에서 출발했으면 합니다."]}];
+const CV={
+ edu:[['2027 02','서원대학교 디자인학과 졸업 예정'],['2022 03','서원대학교 디자인학과 입학'],['2022 02','북일여자고등학교 졸업'],['2019 03','북일여자고등학교 입학']],
+ act:[['2026',['서원대학교 디자인학과 4학년 과대표','졸업전시 전시 기획','졸업전시 포스터 제작','졸업전시 웹 제작']],['2025',['서원대학교 디자인학과 3학년 과대표','시각디자인 학술제장','어깨동무멘토링라이프 멘토','Walk Together 학습동행 멘토','1인 독립 출판 기업 SAI 창업']],['2024',['Vincent River Event Cafe 디자인 기획']],['2023',['어깨동무멘토링라이프 멘토','바른 Silvercare 웹페이지 디자인']],['2022',['그래픽 동아리 부원','어깨동무멘토링라이프 멘티']]],
+ aw:[['제32회 커뮤니케이션디자인국제공모전','〈우림〉 특별상','2026 · 한국커뮤니케이션디자인협회'],['제32회 커뮤니케이션디자인국제공모전','〈무심결〉 특선','2026 · 한국커뮤니케이션디자인협회'],['제33회 대전디자인어워드','〈왹! 대전 정착 대작전〉 입선','2025 · 대전디자인진흥원'],['제31회 커뮤니케이션디자인국제공모전','〈ANCO〉 특선','2025 · 한국커뮤니케이션디자인협회'],['제22회 현대산업디자인대상전','〈시간여행〉 특선','2025 · 충북예총'],['제22회 현대산업디자인대상전','〈장애인 이동권 시위에 대한 인포그래픽〉 특선','2025 · 충북예총'],['제22회 현대산업디자인대상전','〈How to make servant〉 특선','2025 · 충북예총']],
+ sc:[['2026',['성적우수장학금 A']],['2025',['성적우수장학금 A','학생창업자장학금','특별장학금','대학혁신지원사업장학금','어깨동무멘토링라이프 우수멘토상']],['2023',['성적최우수장학금','성적우수장학금 A']],['2022',['특별장학금']]],
+ ex:[['2026',['제36회 서원대학교 디자인학과 졸업전시회 〈Digging into〉']],['2025',['제35회 서원대학교 디자인학과 학술제','제22회 현대산업디자인대상전 전시']]]
+};
+
+/* ---------------- helpers ---------------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W=PROJECTS.map((p,i)=>({...p,no:pad(i+1)}));
+const dir=w=>`img/works/${w.slug}`;
+const fig=(src,no,cap)=>`<div class="fr"><div class="ph"><b>${esc(no)}</b>${esc(cap||'image')}<br>${esc(src.replace('img/works/',''))}</div><img src="${esc(src)}" alt="${esc(cap||'')}" loading="lazy" onload="this.parentNode.classList.add('nat')" onerror="this.remove()"></div>`;
+const cats=[...new Set(W.flatMap(w=>w.cat))];
+const short=w=>w.t||w.ko;
+
+/* ---------------- sound ---------------- */
+let snd=true,ac=null;
+function tick(bell){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+  if(bell){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=2100;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.9);return}
+  const b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1800+Math.random()*900;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start(t)}catch(_){}}
+$('#snd').onclick=e=>{snd=!snd;e.currentTarget.setAttribute('aria-pressed',snd);if(snd)tick()};
+/* 브라우저는 첫 클릭·키 입력 전에는 소리를 막아요 — 첫 입력 때 오디오를 깨움 */
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{try{if(snd){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}}catch(_){}},{capture:true,passive:true}));
+
+/* ---------------- typewriter ---------------- */
+const jit=el=>{el.style.setProperty('--dy',(Math.random()*1.4-.7).toFixed(2)+'px');el.style.setProperty('--rot',(Math.random()*2.2-1.1).toFixed(2)+'deg');el.style.setProperty('--o',(.8+Math.random()*.2).toFixed(2))};
+function prep(el){
+  if(el._chars)return el._chars;
+  const chars=[],walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment(),mk=ch=>{const s=document.createElement('span');s.className='ch';s.textContent=ch;jit(s);chars.push(s);return s};for(const tok of c.textContent.split(/(\s+)/)){if(!tok)continue;if(/^\s+$/.test(tok)){for(const ch of tok)f.appendChild(mk(ch))}else{const w=document.createElement('span');w.className='wd';w.style.whiteSpace='nowrap';for(const ch of tok)w.appendChild(mk(ch));f.appendChild(w)}}c.replaceWith(f)}else walk(c)})};
+  walk(el);el._chars=chars;return chars;
+}
+function type(el,speed=42){
+  const chars=prep(el);el.classList.add('typed');clearTimeout(el._t);
+  chars.forEach(c=>c.classList.remove('on'));
+  if(still){chars.forEach(c=>c.classList.add('on'));return}
+  const caret=el._caret||(el._caret=Object.assign(document.createElement('span'),{className:'caret'}));
+  let i=0;const step=()=>{if(i>=chars.length){caret.remove();tick(true);return}
+    const c=chars[i++];c.classList.add('on');c.after(caret);if(c.textContent.trim())tick();
+    el._t=setTimeout(step,c.textContent===' '?speed*1.6:speed*(.5+Math.random()))};
+  step();
+}
+/* 라벨 지우고 다시 치기 — 원래 글자를 따로 보관해 중간에 끊겨도 깨지지 않게 */
+function retype(el,text){
+  if(still){el.textContent=text;return}
+  clearInterval(el._r);let s=el.textContent;let phase=s===text||!s.trim()?1:0;if(phase===1)s='';
+  el._r=setInterval(()=>{if(phase===0){s=s.slice(0,-1);if(!s)phase=1}else{s=text.slice(0,s.length+1)}
+    el.textContent=s||' ';if(phase===1&&s===text)clearInterval(el._r)},26)}
+
+/* ---------------- grid overlay ---------------- */
+const tg=()=>{const on=document.body.classList.toggle('show-grid');$('#gridbtn').setAttribute('aria-pressed',on)};
+$('#gridbtn').onclick=tg;
+addEventListener('keydown',e=>{if(e.key&&e.key.toLowerCase()==='g'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey)tg();if(e.key==='Escape')$('#lb').classList.remove('on')});
+
+/* ---------------- index list ---------------- */
+const row=w=>`<li><a class="row" href="#work-${esc(w.slug)}" data-id="${esc(w.slug)}">
+  <span class="n">${w.no}</span>
+  <span class="ti">${esc(short(w))}${w.ko!==short(w)?`<em>${esc(w.ko)}</em>`:''}</span>
+  <span class="ca">${w.cat.length?w.cat.map(esc).join(', '):'—'}</span>
+  <span class="aw">${esc(w.aw||'')}</span>
+  <span class="yr">${esc(w.y||'—')}</span></a></li>`;
+function fillToc(el,list){el.innerHTML=list.map(row).join('')+'<div class="peek"></div>';wirePeek(el)}
+function wirePeek(toc){
+  const pk=$('.peek',toc);
+  toc.onmousemove=e=>{const r=e.target.closest('.row');if(!r){toc.classList.remove('hovering');return}
+    toc.classList.add('hovering');const w=W.find(x=>x.slug===r.dataset.id);
+    if(pk.dataset.id!==w.slug){pk.dataset.id=w.slug;pk.innerHTML=fig(`${dir(w)}/cover.webp`,w.no,w.en)}
+    // 커서 위치를 12단 그리드에 스냅 — 이미지가 단을 따라 '딸깍' 움직임
+    const tb=toc.getBoundingClientRect(),gap=parseFloat(getComputedStyle(toc.parentElement).columnGap)||16,cw=(tb.width-gap*11)/12;
+    let c=Math.floor((e.clientX-tb.left)/(cw+gap));c=Math.max(5,Math.min(8,c));
+    pk.style.left=(c*(cw+gap))+'px';pk.style.top=(r.offsetTop+r.offsetHeight/2-pk.offsetHeight/2)+'px'};
+  toc.onmouseleave=()=>toc.classList.remove('hovering');
+}
+fillToc($('#toc-home'),W.slice(0,6));
+let filt='all';
+$('#filters').innerHTML=['all',...cats].map(c=>`<button data-f="${esc(c)}" aria-pressed="${c==='all'}">${esc(c)}</button>`).join(' ');
+function drawWork(animate){
+  const list=W.filter(w=>filt==='all'||w.cat.includes(filt));
+  const toc=$('#toc'),first=new Map($$('.row',toc).map(r=>[r.dataset.id,r.getBoundingClientRect().top]));
+  fillToc(toc,list);
+  if(animate&&!still)$$('.row',toc).forEach((r,k)=>{const f=first.get(r.dataset.id);
+    const dy=f!=null?f-r.getBoundingClientRect().top:-14;r.style.transform=`translateY(${dy}px)`;r.style.opacity=f!=null?1:0;
+    requestAnimationFrame(()=>{r.style.transition=`transform .5s cubic-bezier(.6,.05,.3,1) ${k*35}ms, opacity .4s ${k*35}ms`;r.style.transform='';r.style.opacity=1})});
+  $('#sheet').innerHTML=list.map(w=>`<a class="card rv" href="#work-${esc(w.slug)}">${fig(`${dir(w)}/cover.webp`,w.no,w.en)}<p><span>${w.no} / ${esc(w.y||'—')}</span><span>${esc(short(w))}</span></p></a>`).join('');
+  observe();
+}
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;$$('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawWork(true)};
+$$('[data-view]').forEach(b=>b.onclick=()=>{$$('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=b.dataset.view==='sheet';$('#toc').hidden=s;$('#sheet').hidden=!s;observe()});
+drawWork(false);
+
+/* ---------------- reel ---------------- */
+const digits=`<span>${[...'0123456789'].map(d=>`<b>${d}</b>`).join('')}</span>`;
+$('#d1').innerHTML=digits;$('#d2').innerHTML=digits;
+$('#rcards').innerHTML=W.map((w,i)=>`<a href="#work-${esc(w.slug)}" style="z-index:${i}" aria-label="${esc(short(w))}">${fig(`${dir(w)}/cover.webp`,w.no,w.en)}</a>`).join('');
+$('#roll').innerHTML=W.map(w=>`<div>${esc(short(w))}</div>`).join('');
+$('#ticks').innerHTML=W.map(w=>`<li title="${esc(short(w))}"></li>`).join('');
+$('#reel').style.height=`calc(${W.length} * 70vh + 100vh)`;
+let rIdx=-1;
+function reel(){
+  if(!V.work.classList.contains('on'))return;
+  const el=$('#reel'),r=el.getBoundingClientRect(),span=el.offsetHeight-innerHeight;
+  const p=Math.min(.9999,Math.max(0,-r.top/span)),i=Math.floor(p*W.length);
+  if(i===rIdx)return;rIdx=i;const w=W[i];
+  $$('#rcards a').forEach((a,k)=>a.classList.toggle('up',k<=i));
+  $('#d1 span').style.transform=`translateY(-${w.no[0]}em)`;$('#d2 span').style.transform=`translateY(-${w.no[1]}em)`;
+  $('#roll').style.transform=`translateY(-${i*1.3}em)`;
+  $$('#ticks li').forEach((t,k)=>t.classList.toggle('on',k===i));
+  $('#rmeta').innerHTML=`<span>${w.cat.length?w.cat.map(esc).join('<br>'):'—'}${w.aw?'<br>'+esc(w.aw):''}</span><span>${esc(w.y||'—')}<br>${esc(w.en)}</span>`;
+  $$('#rmeta span').forEach(s=>type(s,12));
+}
+addEventListener('scroll',()=>requestAnimationFrame(reel),{passive:true});
+$('#ticks').onclick=e=>{const li=e.target.closest('li');if(!li)return;const k=$$('#ticks li').indexOf(li),el=$('#reel');scrollTo({top:el.offsetTop+(el.offsetHeight-innerHeight)*(k+.5)/W.length,behavior:'smooth'})};
+
+/* ---------------- about ---------------- */
+const dl=a=>`<dl>${a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${Array.isArray(v)?v.map(esc).join('<br>'):esc(v)}</dd>`).join('')}</dl>`;
+$('#cv').innerHTML=`
+ <div class="blk b-profile rv"><span class="lbl">profile</span><img class="profile-sig" src="img/sign-yeon-ko.png" alt="연." width="161" height="120"><div>김세연 / Kim Seyeon<br>2003. 11. 08<br>010—4292—7165<br>kimseyeon00000@gmail.com<br>Cheonan, Korea</div></div>
+ <div class="blk b-act rv"><span class="lbl">activities</span>${dl(CV.act)}</div>
+ <div class="blk b-aw rv"><span class="lbl">awards</span>${CV.aw.map(a=>`<p class="aw-item">${esc(a[0])}<br><b>${esc(a[1])}</b><small>${esc(a[2])}</small></p>`).join('')}</div>
+ <div class="blk b-edu rv"><span class="lbl">education</span>${dl(CV.edu)}</div>
+ <div class="blk b-sc rv"><span class="lbl">scholarships</span>${dl(CV.sc)}</div>
+ <div class="blk b-ex rv"><span class="lbl">exhibition</span>${dl(CV.ex)}</div>`;
+$('#essays').innerHTML=ES.map((e,i)=>`<article class="essay rv"><span class="num">${pad(i+1)}</span><h3>${esc(e.h)}</h3>${e.p.map(p=>`<p>${esc(p)}</p>`).join('')}</article>`).join('');
+
+/* ---------------- detail ---------------- */
+function detail(slug){
+  const k=W.findIndex(w=>w.slug===slug),w=W[k];if(!w)return false;
+  const next=W[(k+1)%W.length],prev=W[(k-1+W.length)%W.length];
+  const imgs=w.images.map(([iw,ih],i)=>({src:`${dir(w)}/${pad(i+1)}.webp`,iw,ih,no:`${w.no}.${pad(i+1)}`}));
+  const one=(f,cls='')=>`<figure class="rv ${cls}"><div class="zoom" style="aspect-ratio:${f.iw}/${f.ih}">${fig(f.src,f.no,'').replace('class="fr"','class="fr" style="height:100%"')}</div></figure>`;
+  let gal='',i=0;const tall=f=>f.ih>f.iw*1.05;
+  while(i<imgs.length){const f=imgs[i];if(tall(f)&&imgs[i+1]&&tall(imgs[i+1])){gal+=`<div class="pair">${one(f)}${one(imgs[i+1])}</div>`;i+=2}else{gal+=one(f,tall(f)?'solo-tall':'');i++}}
+  const pts=w.points||[],nts=w.notes||[];
+  $('#v-detail').innerHTML=`<section class="grid dt">
+   <aside>
+    <div class="crumb"><a href="#work">← index</a><span class="muted">/ ${w.no}</span></div>
+    <h1 data-type>${esc(short(w))}</h1>${w.ko!==short(w)?`<p class="en">${esc(w.ko)}</p>`:''}
+    <dl class="facts"><dt>year</dt><dd>${esc(w.y||'—')}</dd>${w.cat.length?`<dt>field</dt><dd class="t">${w.cat.map(esc).join(', ')}</dd>`:''}${w.aw?`<dt>award</dt><dd>${esc(w.aw)}</dd>`:''}${w.role?`<dt>role</dt><dd>${esc(w.role)}</dd>`:''}<dt>design</dt><dd>김세연</dd></dl>
+    ${w.intro?`<p class="intro">${esc(w.intro)}</p>`:''}${w.intro_en?`<p class="intro-en" lang="en">${esc(w.intro_en)}</p>`:''}
+    ${w.draft?'<p class="soon mn">— 자세한 설명은 곧 채워집니다.</p>':''}
+   </aside>
+   <div class="gal">${w.embed?`<div class="live emb rv"><span class="bar"><i></i><i></i><i></i><b>${esc(w.site.replace(/^https?:\/\//,'').replace(/\/$/,''))}</b><button class="rl" type="button" aria-label="처음으로">↺</button>&nbsp;&nbsp;<a href="${esc(w.site)}" target="_blank" rel="noopener"><em>open ↗</em></a></span><div class="vp"><iframe src="${esc(w.embed)}" title="${esc(w.t)} 웹사이트" loading="lazy"></iframe></div></div>`:w.site?`<a class="live rv" href="${esc(w.site)}" target="_blank" rel="noopener"><span class="bar"><i></i><i></i><i></i><b>${esc(w.site.replace(/^https?:\/\//,'').replace(/\/$/,''))}</b><em>visit the live site ↗</em></span>${w.site_img?`<img src="${dir(w)}/${esc(w.site_img)}" alt="" loading="lazy">`:''}</a>`:''}${w.book?bookHTML(w):''}${gal||one({src:`${dir(w)}/cover.webp`,no:w.no,iw:3,ih:2})}</div>
+  </section><section class="grid dt-nav"><nav class="next"><a href="#work-${esc(prev.slug)}">← previous<span class="big">${esc(short(prev))}</span></a><a href="#work-${esc(next.slug)}" style="text-align:right">next →<span class="big">${esc(short(next))}</span></a></nav></section>`;
+  {const as=$('#v-detail aside');const fit=()=>as.classList.toggle('free',as.offsetHeight>innerHeight-110);fit();setTimeout(fit,600);new ResizeObserver(fit).observe(as)}
+  {const e=$('#v-detail .emb');if(e){const vp=$('.vp',e),fr=$('iframe',vp);const sc=()=>{fr.style.transform=`scale(${vp.clientWidth/1200})`};sc();new ResizeObserver(sc).observe(vp);
+    $('.rl',e).onclick=()=>{fr.src=w.embed};fr.addEventListener('mouseenter',()=>{const c=$('#cur');if(c)c.style.opacity=0})}}
+  if(w.book)initBook(w);
+  return true;
+}
+document.addEventListener('click',e=>{const z=e.target.closest('.zoom');if(!z)return;const im=$('img',z);if(!im)return;const lb=$('#lb');$('img',lb).src=im.src;$('p',lb).textContent=z.nextElementSibling?.textContent||'';lb.classList.add('on')});
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+
+/* ---------------- signature tracing ---------------- */
+const sigEl=$('#sig'),simg=$('#sigimg'),cv=$('#sigc');
+let smask=null,smctx=null,sctx=null,ssample=null,sdone=false,slast=null,scovT=0,stickT=0;
+function sigSetup(){
+  const r=cv.getBoundingClientRect();if(!r.width||!simg.complete||!simg.naturalWidth)return;
+  const dpr=Math.min(2,devicePixelRatio||1),W2=Math.round(r.width*dpr),H2=Math.round(r.height*dpr);
+  if(smask&&smask.width===W2&&smask.height===H2)return;
+  const old=smask;cv.width=W2;cv.height=H2;smask=document.createElement('canvas');smask.width=W2;smask.height=H2;smctx=smask.getContext('2d');
+  if(old)smctx.drawImage(old,0,0,W2,H2);sctx=cv.getContext('2d');
+  const sw=160,sh=Math.max(1,Math.round(sw*H2/W2)),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d');sx.drawImage(simg,0,0,sw,sh);
+  const d=sx.getImageData(0,0,sw,sh).data;ssample={sw,sh,idx:[]};for(let i=0;i<sw*sh;i++)if(d[i*4+3]>140)ssample.idx.push(i);
+  if(sdone||still){sdone=true;smctx.fillRect(0,0,W2,H2);sigEl.classList.add('signed')}
+  sigPaint();
+}
+function sigPaint(){if(!sctx)return;sctx.globalCompositeOperation='source-over';sctx.clearRect(0,0,cv.width,cv.height);sctx.drawImage(smask,0,0);sctx.globalCompositeOperation='source-in';sctx.drawImage(simg,0,0,cv.width,cv.height);sctx.globalCompositeOperation='source-over'}
+function sigCover(){if(!ssample||sdone)return;const {sw,sh,idx}=ssample,c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.drawImage(smask,0,0,sw,sh);const d=x.getImageData(0,0,sw,sh).data;
+  let n=0;for(const i of idx)if(d[i*4+3]>30)n++;const p=idx.length?n/idx.length:0;$('#sigp').textContent='traced '+pad(Math.min(99,Math.round(p*100)))+'%';
+  if(p>=.8)sigDone()}
+function sigDone(){sdone=true;
+  // 남은 획을 왼쪽에서 오른쪽으로 마저 채움
+  let x=0;const W2=smask.width,H2=smask.height,step=()=>{x+=W2/24;smctx.fillRect(0,0,x,H2);sigPaint();if(x<W2)requestAnimationFrame(step)};step();
+  sigEl.classList.add('signed');$('#sigp').textContent='signed ✓';retype($('#signote'),'↖ thank you! now it’s our signature.');tick(true)}
+cv.addEventListener('pointermove',e=>{if(sdone||!smctx)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width,p={x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k};
+  smctx.lineCap='round';smctx.lineJoin='round';smctx.lineWidth=cv.width*.075;smctx.strokeStyle='#000';smctx.beginPath();const a=slast||p;smctx.moveTo(a.x,a.y);smctx.lineTo(p.x,p.y);smctx.stroke();slast=p;sigPaint();
+  const t=performance.now();if(t-scovT>180){scovT=t;sigCover()}if(t-stickT>110){stickT=t;tick()}});
+cv.addEventListener('pointerleave',()=>{slast=null;sigCover()});
+$('#sigr').onclick=()=>{sdone=false;slast=null;if(smctx)smctx.clearRect(0,0,smask.width,smask.height);sigPaint();sigEl.classList.remove('signed');$('#sigp').textContent='traced 00%';retype($('#signote'),'↖ trace my signature with your cursor!')};
+if(simg.complete)sigSetup();else simg.addEventListener('load',sigSetup);
+new ResizeObserver(()=>sigSetup()).observe(cv);
+
+/* ---------------- book viewer (PDF → 펼침면 목업) ---------------- */
+let pdfjs=null,PF=null;
+const loadPF=()=>PF||(PF=new Promise((res,rej)=>{if(window.St)return res(window.St);const s=document.createElement('script');s.src=new URL('lib/page-flip.js',location.href).href;s.onload=()=>res(window.St);s.onerror=()=>{PF=null;rej()};document.head.appendChild(s)}));
+async function loadPdfjs(){if(pdfjs)return pdfjs;pdfjs=await import(new URL('lib/pdf.min.js',location.href).href);pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;return pdfjs}
+function bookHTML(w){const b=w.book;return `<section class="book" id="book" aria-label="책 넘겨보기">
+  <div class="bk-head"><span>read the book ↓</span><span id="bkinfo">${esc(b.w)} × ${esc(b.h)} mm</span></div>
+  <div class="bk-stage" id="bkstage"><p class="bk-msg"><b>…</b>loading</p></div>
+  <div class="bk-ctrl"><span id="bkpg">— / —</span><span class="btns"><button type="button" id="bkprev">← prev</button><button type="button" id="bknext">next →</button><button type="button" id="bkfull">full screen</button></span></div>
+</section>`}
+let BK=null;
+async function initBook(w){
+  const stage=$('#bkstage'),b=w.book,src=`${dir(w)}/${b.pdf||'book.pdf'}`;
+  const msg=(h,t,drop)=>{stage.innerHTML=`<div class="${drop?'bk-drop':''}" style="width:100%"><p class="bk-msg"><b>${h}</b>${t}</p></div>`;if(drop)wireDrop()};
+  const wireDrop=()=>{const d=$('.bk-drop',stage);if(!d)return;['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
+    d.addEventListener('dragleave',()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)run(f)})};
+  const size=()=>({w:b.w,h:b.h});
+  async function run(input){
+    const {w:mw,h:mh}=size();$('#bkinfo').textContent=`${mw} × ${mh} mm`;
+    try{msg('…','typesetting');const lib=await loadPdfjs();
+      const data=input instanceof File?{data:new Uint8Array(await input.arrayBuffer())}:{url:input};
+      const doc=await lib.getDocument(data).promise;
+      const pages=[],ratio=mw/mh,pxW=Math.min(1100,Math.round((stage.clientWidth/2)*Math.min(2,devicePixelRatio||1)));
+      for(let i=1;i<=Math.min(doc.numPages,240);i++){
+        const pg=await doc.getPage(i),vp1=pg.getViewport({scale:1}),spread=vp1.width/vp1.height>ratio*1.5;
+        const scale=(spread?pxW*2:pxW)/vp1.width,vp=pg.getViewport({scale}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        if(spread){[0,1].forEach(k=>{const h=document.createElement('canvas');h.width=c.width/2;h.height=c.height;h.getContext('2d').drawImage(c,-k*c.width/2,0);pages.push(h.toDataURL('image/jpeg',.88))})}
+        else pages.push(c.toDataURL('image/jpeg',.88));
+        $('.bk-msg',stage).innerHTML=`<b>${pad(i)} / ${pad(doc.numPages)}</b>typesetting pages…`;
+      }
+      makeBook(pages,mw,mh);
+    }catch(err){msg('no book yet',`${esc(src.replace('img/works/',''))} 를 넣으면 여기서 책을 넘겨볼 수 있어요.<br>또는 PDF를 이 칸에 끌어다 놓아 미리 보세요.`,true)}
+  }
+  function makeBook(pages,mw,mh,tries=0,start=0){
+    if(!stage.clientWidth&&tries<600){requestAnimationFrame(()=>makeBook(pages,mw,mh,tries+1,start));return}
+    if(BK&&BK.pf){try{BK.pf.destroy()}catch(_){}}
+    const sw=stage.clientWidth,maxH=Math.min(innerHeight*(document.fullscreenElement?.8:.62),900),portrait=sw<560;
+    let pw=Math.floor(portrait?sw:sw/2),ph=Math.round(pw*mh/mw);if(ph>maxH){ph=Math.round(maxH);pw=Math.round(ph*mw/mh)}
+    const n=pages.length;
+    /* 펼침면 구성: [—,표지] [2,3] [4,5] … [뒤표지,—] — 모서리를 잡아 끌거나, 누르거나, ←/→ 로 넘김 */
+    stage.innerHTML=`<div class="bk-wrap" id="bkwrap" style="width:${portrait?pw:pw*2}px;height:${ph}px"><div class="bk-flip" id="bkflip">${pages.map((p,i)=>`<div class="bk-p ${i%2?'l':'r'}" data-density="soft"><img data-src="${typeof p==='string'?p:p.s}" alt="page ${i+1}" draggable="false"${typeof p==='string'?'':` class="spr" style="top:${-p.k*100}%;height:${p.n*100}%"`}></div>`).join('')}</div></div>`;
+    const wrap=$('#bkwrap'),imgs=[...stage.querySelectorAll('.bk-p img')];
+    const near=i=>{for(let k=Math.max(0,i-4);k<Math.min(n,i+8);k++){const im=imgs[k];if(!im.getAttribute('src'))im.src=im.dataset.src}};
+    const pos=i=>{if(portrait)return;wrap.classList.toggle('at-front',i===0);wrap.classList.toggle('at-back',i===n-1&&n%2===0)};
+    const label=i=>{let a=i,b=null;if(!portrait&&i>0){a=i%2?i:i-1;b=a+1<n?a+1:null}
+      $('#bkpg').textContent=`p. ${[a,b].filter(x=>x!=null).map(x=>pad(x+1)).join('–')} / ${pad(n)}`};
+    near(start);pos(start);label(start);
+    loadPF().then(St=>{
+      const pf=new St.PageFlip($('#bkflip'),{width:pw,height:ph,size:'fixed',showCover:true,usePortrait:portrait,drawShadow:true,maxShadowOpacity:.5,
+        flippingTime:still?300:820,showPageCorners:true,mobileScrollSupport:true,startPage:start,autoSize:false,swipeDistance:24,clickEventForward:true});
+      pf.loadFromHTML(stage.querySelectorAll('.bk-p'));
+      pf.on('flip',e=>{const i=e.data;near(i);pos(i);label(i);if(BK)BK.i=i;tick()});
+      pf.on('changeState',e=>{const i=pf.getCurrentPageIndex();
+        if(e.data==='flipping'||e.data==='user_fold'){near(i);wrap.classList.remove('at-front','at-back')}
+        else if(e.data==='read')pos(i)});
+      const flip=d=>{d>0?pf.flipNext('bottom'):pf.flipPrev('bottom')};
+      $('#bkprev').onclick=()=>flip(-1);$('#bknext').onclick=()=>flip(1);
+      BK={flip,pages,mw,mh,pf,i:start};
+    }).catch(()=>msg('…','책 넘김 기능을 불러오지 못했어요. 새로고침해 주세요.'));
+  }
+  $('#bkfull').onclick=async()=>{try{const el=$('#book');if(document.fullscreenElement)await document.exitFullscreen();else await el.requestFullscreen()}catch(_){}};
+  document.onfullscreenchange=()=>{if(BK)setTimeout(()=>makeBook(BK.pages,BK.mw,BK.mh,0,BK.i||0),120)};
+  BK=null;
+  if(b.pages){$('#bkinfo').textContent=`${b.w} × ${b.h} mm · ${b.pages}p`;const K=6;makeBook(Array.from({length:b.pages},(_,i)=>({s:`${dir(w)}/book/s${String(Math.floor(i/K)+1).padStart(2,'0')}.webp`,k:i%K,n:Math.min(K,b.pages-Math.floor(i/K)*K)})),b.w,b.h)}
+  else run(src);
+}
+addEventListener('keydown',e=>{if(!BK||!V.detail.classList.contains('on')||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')BK.flip(1);if(e.key==='ArrowLeft')BK.flip(-1)});
+
+/* ---------------- contact: typewriter letter ---------------- */
+const d=new Date(),ds=`${d.getFullYear()}. ${pad(d.getMonth()+1)}. ${pad(d.getDate())}`;
+$('#today').textContent=ds;$('#pmdate').textContent=ds;
+const msg=$('#msg'),from=$('#from'),ink=$('#ink'),letter=$('#letter');
+const jitter=[];let red=false;
+function renderInk(){
+  const v=msg.value;while(jitter.length<v.length)jitter.push([(Math.random()*1.6-.8).toFixed(2),(.72+Math.random()*.28).toFixed(2),red]);
+  jitter.length=v.length;
+  ink.innerHTML=[...v].map((c,i)=>c==='\n'?'\n':`<span style="--dy:${jitter[i][0]}px;--o:${jitter[i][1]}${jitter[i][2]?';color:var(--red)':''}">${esc(c)}</span>`).join('')+'​';
+  msg.style.height='auto';msg.style.height=Math.max(272,msg.scrollHeight)+'px';
+  const before=v.slice(0,msg.selectionStart),ln=before.split('\n'),col=ln[ln.length-1].length;
+  $('#pos').textContent=`line ${pad(ln.length)} · col ${pad(col)}`;
+  try{sessionStorage.setItem('ksy-letter',v)}catch(_){}
+  return col;
+}
+try{msg.value=sessionStorage.getItem('ksy-letter')||''}catch(_){}
+renderInk();
+let rang=false,_cw=0;
+const cw=()=>{if(_cw)return _cw;const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(msg).font;_cw=c.measureText('M').width*1.0+.32;return _cw};
+msg.addEventListener('input',()=>{const col=renderInk();tick();
+  // 줄 끝 근처(34칸)에서 종이 울림
+  const cap=Math.max(20,Math.floor(msg.clientWidth/(cw()||9.6)));
+  if(col%cap>=cap-6&&!rang){rang=true;tick(true);const dg=$('#ding');dg.classList.remove('on');void dg.offsetWidth;dg.classList.add('on')}
+  if(col%cap<cap-6)rang=false});
+msg.addEventListener('keyup',renderInk);msg.addEventListener('click',renderInk);
+from.addEventListener('input',()=>tick());
+$('#rib').onclick=e=>{red=!red;e.currentTarget.setAttribute('aria-pressed',red);e.currentTarget.textContent='ribbon: '+(red?'red':'black');msg.focus()};
+const letterText=()=>`to. Kim Seyeon\nfrom. ${from.value}\n\n${msg.value}`;
+letter.onsubmit=e=>{e.preventDefault();const out=$('#out');
+  if(!msg.value.trim()){out.textContent='— 아직 비어 있는 편지예요.';msg.focus();return}
+  letter.classList.add('stamped');tick(true);
+  setTimeout(()=>{letter.classList.add('sent');out.textContent='— 우체국 도장을 찍었어요. 메일 앱이 열리지 않으면 copy 후 kimseyeon00000@gmail.com 으로 보내주세요.';
+    location.href=`mailto:kimseyeon00000@gmail.com?subject=${encodeURIComponent('[portfolio] '+(from.value||'a letter'))}&body=${encodeURIComponent(letterText())}`;
+    setTimeout(()=>letter.classList.remove('sent'),1600)},500)};
+const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(_){el.textContent='— 복사가 막혀 있어요. 직접 선택해 복사해 주세요.'}};
+$('#copyl').onclick=()=>copy(letterText(),$('#out'),'— 편지를 복사했어요.');
+$('#cp').onclick=e=>copy('kimseyeon00000@gmail.com',e.currentTarget,'copied');
+
+
+/* ---------------- cursor: 잉크 점 ---------------- */
+if(matchMedia('(pointer:fine)').matches){
+  const cur=$('#cur'),lab=$('span',cur);let x=-99,y=-99,cx=-99,cy=-99,last='';
+  document.documentElement.classList.add('has-cur');
+  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;const t=e.target instanceof Element?e.target:null;
+    const hide=!t||t.closest('#sigc,textarea,input,select');cur.style.opacity=hide?0:1;
+    let l='',h=false;
+    if(t&&!hide){if(t.closest('.bk-flip'))l='drag ↔ flip';else if(t.closest('.zoom'))l='view +';
+      else if(t.closest('a[href^="#work-"]'))l='open →';else if(t.closest('.emb .bar a'))l='visit ↗';else if(t.closest('.emb'))h=false;else if(t.closest('.live'))l='visit ↗';else if(t.closest('#cp'))l='copy';else if(t.closest('a,button,[role=button],summary'))h=true}
+    cur.classList.toggle('hov',h||!!l);cur.classList.toggle('lab',!!l);if(l&&l!==last){lab.textContent=l}last=l},{passive:true});
+  addEventListener('pointerdown',()=>cur.classList.add('down'));addEventListener('pointerup',()=>cur.classList.remove('down'));
+  document.addEventListener('mouseleave',()=>cur.style.opacity=0);
+  const tc=$('#ink-trail'),tx=tc.getContext('2d');let px=null,py=null;
+  const fit=()=>{const r=Math.min(2,devicePixelRatio||1);tc.width=innerWidth*r;tc.height=innerHeight*r;tx.setTransform(r,0,0,r,0,0)};fit();addEventListener('resize',fit);
+  addEventListener('scroll',()=>{tx.clearRect(0,0,tc.width,tc.height);px=null},{passive:true});
+  const loop=()=>{const k=still?1:.38;cx+=(x-cx)*k;cy+=(y-cy)*k;cur.style.transform=`translate(${cx}px,${cy}px)`;
+    // 이전 자국을 조금씩 지움(잉크가 마르듯)
+    tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,.06)';tx.fillRect(0,0,innerWidth,innerHeight);tx.globalCompositeOperation='source-over';
+    if(!still&&cur.style.opacity!=='0'&&px!=null){const dx=cx-px,dy=cy-py,d=Math.hypot(dx,dy),n=Math.min(24,Math.floor(d/3));
+      for(let j=0;j<n;j++){const t=j/n,r=1.2+Math.random()*1.8;tx.fillStyle=`rgba(22,22,22,${(.18+Math.random()*.22).toFixed(2)})`;tx.beginPath();tx.arc(px+dx*t+(Math.random()-.5)*2,py+dy*t+(Math.random()-.5)*2,r,0,7);tx.fill()}}
+    px=cx;py=cy;requestAnimationFrame(loop)};loop();
+}
+
+/* ---------------- router ---------------- */
+const V={index:$('#v-index'),about:$('#v-about'),work:$('#v-work'),detail:$('#v-detail'),contact:$('#v-contact')};
+const SEC={index:'Cover',about:'About — 이해하려는 디자이너',work:'Work — Index',contact:'Contact — 편지'};
+const PG={index:1,about:2,work:3,contact:4};
+const typeIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){type(e.target);typeIO.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+function observe(){$$('.view.on .rv:not(.in)').forEach(el=>io.observe(el))}
+let lastLabel='';
+function route(){
+  let h=decodeURIComponent((location.hash||'#index').slice(1)),v=h,label;
+  if(h.startsWith('work-')){if(detail(h.slice(5))){v='detail';const w=W.find(x=>x.slug===h.slice(5));label=`Work — ${w.no}`}else v='work'}
+  if(!V[v])v='index';
+  Object.entries(V).forEach(([k,el])=>el.classList.toggle('on',k===v));
+  $$('.head nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===(v==='detail'?'work':v)));
+  label=label||SEC[v];if(label!==lastLabel){lastLabel=label;retype($('#sec'),label)}
+  $('#pg').textContent='p. '+pad(v==='detail'?3:PG[v]);
+  window.scrollTo(0,0);rIdx=-1;
+  $$('[data-type]',V[v]).forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight)setTimeout(()=>type(el),250+i*500);else typeIO.observe(el)});
+  if(v==='index')requestAnimationFrame(sigSetup);
+  if(v==='work')requestAnimationFrame(reel);
+  observe();
+}
+addEventListener('hashchange',route);
+/* 표지: 걷는 사람이 스크롤에 따라 서명 위를 천천히 지나감 */
+addEventListener('scroll',()=>{if(still||!V.index.classList.contains('on'))return;const y=scrollY;if(y>innerHeight*1.5)return;$('#walk').style.transform=`translate(${-y*.12}px,${-y*.05}px)`},{passive:true});
+route();
+
+/* ---------------- preloader ---------------- */
+(()=>{const pre=$('#pre'),pc=$('#pc');let iv=0,t1=0,t2=0,seen=false;try{seen=sessionStorage.getItem('ksy-pre')==='1'}catch(_){}
+  const hide=()=>{pre.style.display='none'};
+  const play=()=>{clearInterval(iv);clearTimeout(t1);clearTimeout(t2);
+    pre.style.transition='none';pre.classList.remove('go');pre.style.display='';void pre.offsetWidth;pre.style.transition='';
+    pc.textContent='000%';type($('#pre p'),70);let n=0;
+    iv=setInterval(()=>{n=Math.min(100,n+Math.ceil(Math.random()*9));pc.textContent=String(n).padStart(3,'0')+'%';
+      if(n>=100){clearInterval(iv);t1=setTimeout(()=>{pre.classList.add('go');try{sessionStorage.setItem('ksy-pre','1')}catch(_){}t2=setTimeout(hide,1000)},450)}},60)};
+  if(seen||still)hide();else play();
+  /* 왼쪽 위 연 로고를 누르면 인트로를 다시 보여 주고 표지로 */
+  $('header .name, .name').addEventListener('click',()=>{scrollTo(0,0);if(!still)play()});
+})();
+}
+</script>
+</body>
+</html>

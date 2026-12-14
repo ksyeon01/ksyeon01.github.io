@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우림 ULIM</title>
+<meta name="description" content="우림(Ulim)은 차 한 잔을 통해 잠시 쉬어갈 수 있도록 돕는 티 라이프스타일 애플리케이션입니다.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<header class="hdr" id="hdr">
+  <a class="hdr-logo" href="index.html" aria-label="Ulim 처음으로"><img src="img/logo-top.png" alt="Ulim"></a>
+  <nav class="hdr-nav" aria-label="주요 메뉴">
+    <a href="index.html" class="on" aria-current="page">Intro</a>
+    <a href="about.html">About</a>
+    <a href="tea.html">Tea</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ INTRO ============ -->
+<section id="intro" class="sec" aria-label="Intro">
+  <div class="intro-bg" aria-hidden="true"></div>
+  <canvas class="ink" id="ink" aria-hidden="true"></canvas>
+  <div class="brew" aria-hidden="true">
+    <div class="brew-row" style="--n:0;--o:.098"></div>
+    <div class="brew-row" style="--n:1;--o:.25"></div>
+    <div class="brew-row" style="--n:2;--o:.5"></div>
+    <div class="brew-row" style="--n:3;--o:1"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="phone" id="phone" role="img" aria-label="우림 앱 ‘우리기’ 화면이 담긴 아이폰. 마우스를 움직이면 기울어집니다.">
+      <div class="ph-slices" id="slices"></div>
+      <div class="ph-front">
+        <div class="ph-screen"><img src="img/phone-screen.webp" alt="" draggable="false"></div>
+        <div class="ph-glare"></div>
+      </div>
+      <div class="ph-back"></div>
+      <i class="ph-btn b-power"></i><i class="ph-btn b-action"></i><i class="ph-btn b-volup"></i><i class="ph-btn b-voldn"></i>
+    </div>
+  </div>
+
+  <div class="moods" id="moods" role="group" aria-label="오늘의 기분 고르기">
+    <p class="moods-cap">오늘의 기분</p>
+    <button class="mood" type="button" data-c="#963f25" aria-pressed="false" style="--i:0"><img src="img/ellipse-58.png" alt=""><span>휴식</span></button>
+    <button class="mood" type="button" data-c="#005278" aria-pressed="false" style="--i:1"><img src="img/ellipse-59.png" alt=""><span>집중</span></button>
+    <button class="mood" type="button" data-c="#6f28a8" aria-pressed="false" style="--i:2"><img src="img/ellipse-60.png" alt=""><span>활력</span></button>
+    <button class="mood" type="button" data-c="#798211" aria-pressed="false" style="--i:3"><img src="img/ellipse-61.png" alt=""><span>명상</span></button>
+    <button class="mood" type="button" data-c="#a37c5b" aria-pressed="false" style="--i:4"><img src="img/ellipse-62.png" alt=""><span>손님맞이</span></button>
+    <button class="mood" type="button" data-c="#c08451" aria-pressed="false" style="--i:5"><img src="img/ellipse-63.png" alt=""><span>식후</span></button>
+  </div>
+  <a class="proto" href="https://www.figma.com/proto/l1zFlNqfwQ6zTWcnR8d8de/%EC%9A%B0%EB%A6%BC?node-id=274-1948&amp;p=f&amp;viewport=-9805%2C-3377%2C0.86&amp;t=HF2pUAUU5CTv1WRR-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=278%3A2270&amp;page-id=76%3A482" target="_blank" rel="noopener"><span>앱 체험하기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2 19 12 7.5 18.8z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></a>
+</section>
+
+
+</main>
+
+<script src="app.js"></script>
+
+</body></html>
